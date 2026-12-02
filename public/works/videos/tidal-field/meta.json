@@ -2,10 +2,18 @@
   "title": "潮汐场",
   "description": "让分形缓慢地呼吸。十秒钟里，边界一直在生长，也一直在退回去。",
   "date": "2026-11-25",
-  "tags": ["分形", "循环"],
+  "tags": [
+    "分形",
+    "循环"
+  ],
   "cover": "poster.jpg",
   "coverAlt": "绿色分形结构的深色画面",
   "video": "clip.mp4",
   "poster": "poster.jpg",
-  "duration": "0:10"
+  "duration": "0:10",
+  "tool": "FFmpeg · 生成滤镜",
+  "params": {
+    "时长": "10 s",
+    "分辨率": "1280×720"
+  }
 }

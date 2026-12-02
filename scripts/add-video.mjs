@@ -28,6 +28,7 @@ if (!src || !slug || !titleParts.length) {
   --prompt "生成用的 prompt"
   --tags 人物,日常
   --model "Bailian · Video Generate"
+  --tool "bl video generate"
   --date YYYY-MM-DD        # 默认今天
 
 示例:
@@ -98,6 +99,7 @@ if (poster) {
 }
 if (flags.prompt) meta.prompt = String(flags.prompt);
 if (flags.model) meta.model = String(flags.model);
+if (flags.tool) meta.tool = String(flags.tool);
 fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2) + '\n');
 
 console.log(`

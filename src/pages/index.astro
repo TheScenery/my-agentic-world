@@ -13,8 +13,6 @@ const channelCopy: Record<Kind, string> = {
   games: '模型写成的小游戏，直接在浏览器里玩，不用下载、不用登录。',
 };
 
-const itemHref = (kind: Kind, slug: string, playUrl?: string) =>
-  kind === 'games' && playUrl ? playUrl : `${baseUrl(`${kind}/`)}#${slug}`;
 ---
 
 <Base>
@@ -128,7 +126,7 @@ const itemHref = (kind: Kind, slug: string, playUrl?: string) =>
         {recent.map((w, i) => (
           <a
             class="work-card"
-            href={itemHref(w.kind, w.slug, 'playUrl' in w ? w.playUrl : undefined)}
+            href={w.url}
             style={`animation-delay:${Math.min(i * 50, 400)}ms`}
           >
             <span class="frame">

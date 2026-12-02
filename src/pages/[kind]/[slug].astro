@@ -1,0 +1,263 @@
+---
+import Base from '../../layouts/Base.astro';
+import {
+  KIND_META,
+  KIND_ORDER,
+  baseUrl,
+  formatDate,
+  loadWorks,
+  type Kind,
+  type Work,
+} from '../../lib/works';
+
+export function getStaticPaths() {
+  return KIND_ORDER.flatMap((kind) =>
+    loadWorks(kind).map((work) => ({ params: { kind, slug: work.slug }, props: { work } })),
+  );
+}
+
+const { work } = Astro.props as { work: Work };
+const kind = work.kind as Kind;
+const meta = KIND_META[kind];
+
+const siblings = loadWorks(kind);
+const index = siblings.findIndex((w) => w.slug === work.slug);
+const newer = index > 0 ? siblings[index - 1] : null;
+const older = index < siblings.length - 1 ? siblings[index + 1] : null;
+const related = siblings.filter((w) => w.slug !== work.slug).slice(0, 3);
+
+const specs: [string, string][] = [];
+if (work.model) specs.push(['模型 / Model', work.model]);
+if (work.tool) specs.push(['工具 / Tool', work.tool]);
+specs.push(['发布 / Date', formatDate(work.date)]);
+if (work.kind === 'images') {
+  specs.push(['媒介 / Medium', `图像组 · ${work.files.length} 张`]);
+} else if (work.kind === 'videos') {
+  specs.push(['媒介 / Medium', work.duration ? `视频 · ${work.duration}` : '视频']);
+} else {
+  specs.push(['媒介 / Medium', '可玩小游戏 · HTML5']);
+}
+for (const [key, value] of Object.entries(work.params ?? {})) specs.push([key, String(value)]);
+
+const modelShort = work.model ? work.model.split('·')[0].trim() : '模型未记录';
+const outputLabel =
+  work.kind === 'images'
+    ? `图像 × ${work.files.length}`
+    : work.kind === 'videos'
+      ? `视频${work.duration ? ` · ${work.duration}` : ''}`
+      : '小游戏';
+
+const pageDescription =
+  work.description ||
+  `${work.title} — ${meta.label}作品${work.model ? `，使用 ${work.model} 生成` : ''}。`;
+---
+
+<Base title={`${work.title} — ${meta.label}`} description={pageDescription} active={kind}>
+  <main>
+    <article>
+      <header class="wrap detail-hero">
+        <div class="detail-top">
+          <p class="kicker">{meta.index} — {meta.en}</p>
+          <a class="detail-back" href={baseUrl(`${kind}/`)}>← 返回{meta.label}</a>
+        </div>
+
+        <h1>{work.title}</h1>
+
+        <div class="detail-meta">
+          <span class="mono">{formatDate(work.date)}</span>
+          {work.tags.length > 0 && (
+            <span class="detail-tags">
+              {work.tags.map((tag) => <span class="lb-tag">{tag}</span>)}
+            </span>
+          )}
+        </div>
+
+        {work.description && <p class="detail-lede">{work.description}</p>}
+      </header>
+
+      <section class="wrap detail-media">
+        {work.kind === 'images' && (
+          <div class="detail-shots">
+            {work.files.map((src, i) => (
+              <button
+                class="detail-shot"
+                type="button"
+                data-full={src}
+                data-alt={`${work.title}${work.files.length > 1 ? ` — 第 ${i + 1} 张` : ''}`}
+                aria-label={`放大查看第 ${i + 1} 张`}
+              >
+                <img
+                  src={src}
+                  alt={`${work.title}${work.files.length > 1 ? ` — 第 ${i + 1} 张` : ''}`}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+                {work.files.length > 1 && (
+                  <span class="shot-idx">{String(i + 1).padStart(2, '0')} / {String(work.files.length).padStart(2, '0')}</span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {work.kind === 'videos' && (
+          <div class="detail-video">
+            <video
+              controls
+              playsinline
+              preload="metadata"
+              poster={work.poster ?? undefined}
+              src={work.video}
+              aria-label={work.title}
+            ></video>
+            <div class="detail-media-foot">
+              <span class="mono">{work.duration ? `DURATION · ${work.duration}` : 'VIDEO'}</span>
+              <a class="mono" href={work.video} target="_blank" rel="noopener">原始视频 ↗</a>
+            </div>
+          </div>
+        )}
+
+        {work.kind === 'games' && (
+          <div class="detail-game">
+            <iframe
+              src={work.entry}
+              title={work.title}
+              loading="lazy"
+              allow="fullscreen; autoplay; gamepad"
+              allowfullscreen
+            ></iframe>
+            <div class="detail-media-foot">
+              <span class="mono">HTML5 · 可在页面内直接游玩</span>
+              <a class="mono" href={work.playUrl}>全屏游玩 ↗</a>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section class="wrap prov">
+        <div class="section-head">
+          <span class="kicker">Provenance — 生成信息</span>
+          <h2 class="display">它是怎么做出来的。</h2>
+        </div>
+
+        <div class="prov-grid">
+          <dl class="specs">
+            {specs.map(([label, value]) => (
+              <div class="spec-row">
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+            <div class="spec-row">
+              <dt>索引 / Index</dt>
+              <dd><a href={baseUrl('works.json')} target="_blank" rel="noopener">works.json ↗</a></dd>
+            </div>
+          </dl>
+
+          <div class="prompt-card">
+            <div class="prompt-top">
+              <span class="mono">Prompt</span>
+              {work.prompt && (
+                <button class="copy-btn" type="button" data-copy={work.prompt}>复制</button>
+              )}
+            </div>
+            {work.prompt ? (
+              <blockquote>{work.prompt}</blockquote>
+            ) : (
+              <blockquote class="is-empty">这件作品还没有记录 prompt。之后在 meta.json 里补上 <code>prompt</code> 字段即可。</blockquote>
+            )}
+            <div class="chain" aria-hidden="true">
+              <span class="node">Prompt</span>
+              <span class="arr">→</span>
+              <span class="node">{modelShort}</span>
+              <span class="arr">→</span>
+              <span class="node is-accent">{outputLabel}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {related.length > 0 && (
+        <section class="wrap section">
+          <div class="section-bar">
+            <span class="kicker">同频道 — More {meta.en}</span>
+            <a class="mono" href={baseUrl(`${kind}/`)}>全部 →</a>
+          </div>
+          <div class="grid-3">
+            {related.map((w, i) => (
+              <a class="work-card" href={w.url} style={`animation-delay:${i * 60}ms`}>
+                <span class="frame">
+                  {w.cover && <img src={w.cover} alt={w.coverAlt} loading="lazy" decoding="async" />}
+                  <span class="view-hint" aria-hidden="true">↗</span>
+                </span>
+                <span class="meta">
+                  <h3>{w.title}</h3>
+                  <span class="date">{formatDate(w.date)}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <nav class="wrap detail-nav" aria-label="同频道作品导航">
+        {newer ? (
+          <a href={newer.url} class="detail-nav-link">
+            <span class="mono">← 更新</span>
+            <b>{newer.title}</b>
+          </a>
+        ) : <span class="detail-nav-link is-empty"><span class="mono">已经是最新的一件</span></span>}
+        {older ? (
+          <a href={older.url} class="detail-nav-link is-next">
+            <span class="mono">更早 →</span>
+            <b>{older.title}</b>
+          </a>
+        ) : <span class="detail-nav-link is-empty is-next"><span class="mono">已经是最早的一件</span></span>}
+      </nav>
+    </article>
+  </main>
+
+  <dialog class="shot-dialog" id="shot-dialog" aria-label="放大查看">
+    <img id="shot-img" alt="" />
+    <button class="lb-close" type="button" data-close aria-label="关闭">✕</button>
+  </dialog>
+
+  <script>
+    const dialog = document.getElementById('shot-dialog') as HTMLDialogElement | null;
+    const shotImg = document.getElementById('shot-img') as HTMLImageElement | null;
+
+    document.querySelectorAll<HTMLElement>('[data-full]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!dialog || !shotImg) return;
+        shotImg.src = btn.dataset.full || '';
+        shotImg.alt = btn.dataset.alt || '';
+        dialog.showModal();
+        document.body.style.overflow = 'hidden';
+      });
+    });
+
+    if (dialog) {
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+      dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('close', () => {
+        document.body.style.overflow = '';
+      });
+    }
+
+    const copyBtn = document.querySelector<HTMLButtonElement>('[data-copy]');
+    copyBtn?.addEventListener('click', async () => {
+      const text = copyBtn.dataset.copy || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = '已复制';
+      } catch {
+        copyBtn.textContent = '复制失败';
+      }
+      setTimeout(() => {
+        copyBtn.textContent = '复制';
+      }, 1400);
+    });
+  </script>
+</Base>

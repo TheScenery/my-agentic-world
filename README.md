@@ -44,7 +44,22 @@ public/works/
     └── cover.svg
 ```
 
-`<slug>` 用小写字母、数字和短横线，会成为 URL：`/images/#<slug>`、`/videos/#<slug>`、`/play/<slug>/`。
+`<slug>` 用小写字母、数字和短横线，会成为详情页 URL：
+
+- 影像：`/images/<slug>/`
+- 动态：`/videos/<slug>/`
+- 小游戏：`/games/<slug>/`（全屏游玩在 `/play/<slug>/`）
+
+### 作品详情页
+
+每件作品都会自动生成一个详情页，用来交代它的出处：
+
+- 大图 / 播放器 / 内嵌可玩游戏
+- **模型 Model**、**工具 Tool**（例如 `bl video generate`）
+- 自定义生成参数（`params`：分辨率、帧率、时长、镜头……）
+- **Prompt**，支持一键复制
+- 同频道的更多作品，以及上一件 / 下一件
+- 指向 `/works.json` 的机器可读索引
 
 ### meta.json 字段
 
@@ -56,8 +71,10 @@ public/works/
 | `tags` | | 字符串数组，用于筛选 |
 | `cover` | | 封面文件名；不填时自动取第一张图 / 视频封面 |
 | `coverAlt` | | 封面替代文本 |
-| `prompt` | | 生成时用的 prompt，会在灯箱里折叠展示 |
-| `model` | | 使用的模型，例如 `Seedream 4.0` |
+| `prompt` | | 生成用的 prompt，展示在详情页 |
+| `model` | | 使用的模型，例如 `Seedream 4.0`、`Bailian · Video Generate` |
+| `tool` | | 生成工具 / 命令，例如 `bl video generate`、`FFmpeg` |
+| `params` | | 自定义参数对象，键值对会原样展示，例如 `{ "分辨率": "1920×1080" }` |
 | `featured` | | 预留字段 |
 
 按类型追加：
@@ -71,6 +88,8 @@ public/works/
 ```json
 {
   "title": "潮汐记忆",
+  "tool": "Node · SVG 程序化生成",
+  "params": { "画布": "1600×1200", "组图": "3 张" },
   "description": "三幅一组。潮水退去后留在滩涂上的纹路……",
   "date": "2026-11-28",
   "tags": ["生成艺术", "系列"],
@@ -99,7 +118,7 @@ npx vercel
 
 ## 机器可读
 
-`/works.json` 会输出完整的作品索引（标题、日期、标签、封面、prompt、文件地址等），方便其他 agent 或工具读取这个门户。
+`/works.json` 会输出完整的作品索引（标题、详情页 URL、日期、标签、封面、模型、工具、参数、prompt、文件地址等），方便其他 agent 或工具读取这个门户。
 
 ## 关于示例内容
 

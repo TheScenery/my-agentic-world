@@ -29,24 +29,23 @@ const tags = stats.tags.filter(([tag]) => works.some((w) => w.tags.includes(tag)
             <button class="chip" type="button" data-tag={tag} aria-pressed="false">{tag} <span class="n">{count}</span></button>
           ))}
         </div>
-        <span class="mono" style="color:var(--faint)">悬停预览 · 点击播放</span>
+        <span class="mono" style="color:var(--faint)">悬停预览 · 点击查看详情</span>
       </div>
 
       <div class="grid-3" data-gallery>
         {works.map((work, i) => (
-          <button
+          <a
             class="work-card video-card"
-            type="button"
-            data-slug={work.slug}
+            href={work.url}
             data-tags={work.tags.join('|')}
             data-video={work.video}
-            data-modal-title={work.title}
-            data-modal-sub={`${formatDate(work.date)}${work.duration ? ` · ${work.duration}` : ''}`}
-            aria-label={`播放 ${work.title}`}
+            aria-label={`查看 ${work.title} 的详情`}
             style={`animation-delay:${Math.min(i * 60, 360)}ms`}
           >
             <span class="frame">
-              {work.poster && <img src={work.poster} alt={work.coverAlt} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />}
+              {work.poster && (
+                <img src={work.poster} alt={work.coverAlt} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
+              )}
               <video class="preview" muted loop playsinline preload="none" aria-hidden="true"></video>
               <span class="play-badge"><i>▶</i></span>
               {work.duration && <span class="duration">{work.duration}</span>}
@@ -61,73 +60,32 @@ const tags = stats.tags.filter(([tag]) => works.some((w) => w.tags.includes(tag)
                 {work.tags.map((tag) => <span>#{tag}</span>)}
               </span>
             )}
-          </button>
+          </a>
         ))}
       </div>
     </section>
   </main>
 
-  <dialog class="video-modal" id="video-modal" aria-label="视频播放">
-    <div class="vm-body">
-      <video id="vm-video" controls playsinline preload="metadata"></video>
-      <button class="lb-close" type="button" data-close aria-label="关闭">✕</button>
-      <div class="vm-cap">
-        <h3 id="vm-title">—</h3>
-        <span id="vm-sub">—</span>
-      </div>
-    </div>
-  </dialog>
-
   <script>
-    const dialog = document.getElementById('video-modal') as HTMLDialogElement;
-    const video = document.getElementById('vm-video') as HTMLVideoElement;
-    const titleEl = document.getElementById('vm-title') as HTMLElement;
-    const subEl = document.getElementById('vm-sub') as HTMLElement;
-
     const cards = Array.from(document.querySelectorAll<HTMLElement>('.video-card'));
 
-    const openVideo = (card: HTMLElement) => {
-      const src = card.dataset.video;
-      if (!src) return;
-      titleEl.textContent = card.dataset.modalTitle || '';
-      subEl.textContent = card.dataset.modalSub || '';
-      video.src = src;
-      if (!dialog.open) dialog.showModal();
-      document.body.style.overflow = 'hidden';
-      video.play().catch(() => {});
-    };
-
     cards.forEach((card) => {
-      card.addEventListener('click', () => openVideo(card));
-
       const preview = card.querySelector<HTMLVideoElement>('.preview');
-      if (preview) {
-        card.addEventListener('pointerenter', () => {
-          const src = card.dataset.video;
-          if (!src) return;
-          if (!preview.src) preview.src = src;
-          preview.play().then(() => card.classList.add('is-previewing')).catch(() => {});
-        });
-        card.addEventListener('pointerleave', () => {
-          preview.pause();
-          card.classList.remove('is-previewing');
-        });
-      }
+      if (!preview) return;
+
+      card.addEventListener('pointerenter', () => {
+        const src = card.dataset.video;
+        if (!src) return;
+        if (!preview.src) preview.src = src;
+        preview.play().then(() => card.classList.add('is-previewing')).catch(() => {});
+      });
+
+      card.addEventListener('pointerleave', () => {
+        preview.pause();
+        card.classList.remove('is-previewing');
+      });
     });
 
-    const close = () => dialog.close();
-    dialog.querySelector('[data-close]')?.addEventListener('click', close);
-    dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) close();
-    });
-    dialog.addEventListener('close', () => {
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-      document.body.style.overflow = '';
-    });
-
-    // 标签筛选
     const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter] .chip'));
     chips.forEach((chip) => {
       chip.addEventListener('click', () => {
@@ -139,11 +97,5 @@ const tags = stats.tags.filter(([tag]) => works.some((w) => w.tags.includes(tag)
         });
       });
     });
-
-    if (location.hash.length > 1) {
-      const slug = decodeURIComponent(location.hash.slice(1));
-      const card = document.querySelector<HTMLElement>(`[data-slug="${CSS.escape(slug)}"]`);
-      if (card) openVideo(card);
-    }
   </script>
 </Base>

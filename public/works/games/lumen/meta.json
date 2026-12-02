@@ -2,8 +2,18 @@
   "title": "光契 LUMEN",
   "description": "移动光标收集漂浮的光点，连续命中会放大得分。45 秒一局，适合在等咖啡的时候玩一局。",
   "date": "2026-11-30",
-  "tags": ["街机", "收集"],
+  "tags": [
+    "街机",
+    "收集"
+  ],
   "cover": "cover.svg",
   "coverAlt": "发光球体与漂浮光点组成的游戏封面",
-  "entry": "index.html"
+  "entry": "index.html",
+  "model": "Codex",
+  "tool": "HTML5 Canvas + WebAudio",
+  "params": {
+    "引擎": "Canvas 2D",
+    "时长": "45 s",
+    "操作": "鼠标 / 触屏"
+  }
 }

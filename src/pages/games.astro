@@ -36,7 +36,7 @@ const tags = stats.tags.filter(([tag]) => works.some((w) => w.tags.includes(tag)
         {works.map((work, i) => (
           <a
             class="work-card game-card"
-            href={work.playUrl}
+            href={work.url}
             data-tags={work.tags.join('|')}
             style={`animation-delay:${Math.min(i * 60, 360)}ms`}
           >

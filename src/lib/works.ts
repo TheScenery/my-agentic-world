@@ -23,7 +23,10 @@ interface WorkBase {
   coverAlt: string;
   prompt: string | null;
   model: string | null;
+  tool: string | null;
+  params: Record<string, string | number> | null;
   dirUrl: string;
+  url: string;
 }
 
 export interface ImageWork extends WorkBase {
@@ -97,6 +100,18 @@ function parseDate(obj: Record<string, unknown>, file: string) {
   return value;
 }
 
+function parseParams(obj: Record<string, unknown>, file: string) {
+  const raw = obj.params;
+  if (raw === undefined) return null;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) fail(file, `"params" 必须是一个对象`);
+  const out: Record<string, string | number> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof value === 'string' || typeof value === 'number') out[key] = value;
+    else fail(file, `"params.${key}" 只能是字符串或数字`);
+  }
+  return out;
+}
+
 function parseTags(obj: Record<string, unknown>, file: string) {
   const v = obj.tags;
   if (v === undefined) return [];
@@ -165,7 +180,10 @@ function baseWork(
     coverAlt: optString(meta, 'coverAlt') ?? reqString(meta, 'title', file),
     prompt: optString(meta, 'prompt'),
     model: optString(meta, 'model'),
+    tool: optString(meta, 'tool'),
+    params: parseParams(meta, file),
     dirUrl: `${BASE}works/${kind}/${encodeURIComponent(slug)}/`,
+    url: `${BASE}${kind}/${encodeURIComponent(slug)}/`,
   };
   return { base, coverName };
 }

@@ -10,7 +10,7 @@ public/works/<images|videos|games>/<slug>/
   meta.json          # 唯一的内容元数据
   ...assets          # 图片 / 视频 / 游戏文件
 src/lib/works.ts      # 内容扫描 + 校验 + 排序 + 统计
-src/pages/            # index / images / videos / games / play/[slug] / 404 / works.json
+src/pages/            # 频道页 + [kind]/[slug] 详情页 + play/[slug] + works.json
 src/styles/global.css # 设计系统（唯一的样式文件）
 src/components/       # SiteHeader / SiteFooter / Ticker
 scripts/new-work.mjs  # 新增作品脚手架
@@ -32,6 +32,14 @@ npm run add:video -- <文件> <slug> "标题" [--prompt "..."] [--tags a,b]
 ```
 
 其他类型放素材、补 `meta.json`。字段定义见 `README.md`。
+
+## 详情页
+
+每件作品自动生成 `/images/<slug>/`、`/videos/<slug>/`、`/games/<slug>/` 详情页，
+展示媒体、模型 / 工具 / params / prompt（可复制）、同频道推荐和上下件导航。
+
+**卡片必须链接到 `work.url`**，不要再用弹窗作为主要浏览路径；`.url` 由 `src/lib/works.ts` 统一生成。
+新增与 AI 出处相关的字段时，同步：`meta.json` → `works.ts` → 详情页 → README。
 `src/lib/works.ts` 会严格校验：缺 `title` / `date`、文件名不存在、日期格式错误都会让构建失败并打印具体路径。
 
 - 图片扩展名：`jpg jpeg png webp avif gif svg`

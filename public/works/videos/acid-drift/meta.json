@@ -2,10 +2,18 @@
   "title": "酸色漂移",
   "description": "一段循环渐变。颜色沿着螺旋缓慢旋转，看久了会忘记它从哪里开始。",
   "date": "2026-11-12",
-  "tags": ["渐变", "抽象"],
+  "tags": [
+    "渐变",
+    "抽象"
+  ],
   "cover": "poster.jpg",
   "coverAlt": "酸性绿与青色渐变画面",
   "video": "clip.mp4",
   "poster": "poster.jpg",
-  "duration": "0:10"
+  "duration": "0:10",
+  "tool": "FFmpeg · 生成滤镜",
+  "params": {
+    "时长": "10 s",
+    "分辨率": "1280×720"
+  }
 }
