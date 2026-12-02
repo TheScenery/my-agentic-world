@@ -375,6 +375,10 @@ ul {
   -webkit-text-stroke: 1.2px rgba(245, 245, 247, 0.34);
 }
 
+.hero--film .hero-title .outline {
+  filter: drop-shadow(0 8px 28px rgba(5, 5, 6, 0.62));
+}
+
 .hero-title .accent {
   background: linear-gradient(100deg, var(--acid) 0%, #9dffd0 55%, #7cc9ff 100%);
   -webkit-background-clip: text;
