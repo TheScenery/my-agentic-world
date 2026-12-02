@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import { baseUrl, loadWorks, type GameWork } from '../../lib/works';
+
+export function getStaticPaths() {
+  const games = loadWorks('games') as GameWork[];
+  return games.map((game) => ({ params: { slug: game.slug }, props: { game } }));
+}
+
+const { game } = Astro.props as { game: GameWork };
+---
+
+<Base title={game.title} description={game.description || `${game.title} — 一个可以直接玩的小游戏。`} chrome={false} bodyClass="play-body">
+  <div class="play-bar">
+    <a href={baseUrl('games/')}>← 返回门户</a>
+    <span class="pb-title">{game.title}</span>
+    <span class="pb-tags">
+      {game.tags.slice(0, 3).map((tag) => <span>#{tag}</span>)}
+    </span>
+    <button class="pb-btn" type="button" id="fs-btn" title="全屏" aria-label="全屏">⛶</button>
+  </div>
+  <iframe src={game.entry} title={game.title} allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
+
+  <script>
+    const frame = document.querySelector<HTMLIFrameElement>('.play-body iframe');
+    document.getElementById('fs-btn')?.addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else frame?.requestFullscreen?.();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'f') {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else frame?.requestFullscreen?.();
+      }
+    });
+  </script>
+</Base>

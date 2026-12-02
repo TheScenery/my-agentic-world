@@ -1,0 +1,285 @@
+---
+import Base from '../layouts/Base.astro';
+import { KIND_META, KIND_ORDER, baseUrl, formatDate, getStats, isNew, loadWorks, type Kind } from '../lib/works';
+
+const stats = getStats();
+const all = KIND_ORDER.flatMap((kind) => loadWorks(kind));
+const recent = [...all].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+const tickerItems = [...all].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8).map((w) => w.title);
+
+const channelCopy: Record<Kind, string> = {
+  images: '用模型把想法变成画面。每一组都保留了生成时的 prompt，点开就能回到当时的创作现场。',
+  videos: '让画面动起来。短片、循环影像与生成动画，悬停预览、点开即播。',
+  games: '模型写成的小游戏，直接在浏览器里玩，不用下载、不用登录。',
+};
+
+const itemHref = (kind: Kind, slug: string, playUrl?: string) =>
+  kind === 'games' && playUrl ? playUrl : `${baseUrl(`${kind}/`)}#${slug}`;
+---
+
+<Base>
+  <main>
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true"><canvas id="aurora"></canvas></div>
+      <div class="wrap hero-inner">
+        <span class="hero-kicker"><span class="dot"></span>Personal agentic portal · Est. 2026</span>
+        <h1 class="hero-title">
+          <span class="row">My agentic</span>
+          <span class="row"><span class="outline">world</span><span class="accent">.</span></span>
+        </h1>
+        <div class="hero-foot">
+          <p class="hero-lede">
+            这里是我和模型一起造出来的东西——<strong>影像、动态，以及可以直接上手玩的小游戏</strong>。
+            没有后台，没有 CMS，只有一个一个文件夹。
+          </p>
+          <div class="hero-stats">
+            <div class="stat">
+              <span class="num" data-count={stats.total} data-pad="2">{String(stats.total).padStart(2, '0')}</span>
+              <span class="lbl">件作品 / Works</span>
+            </div>
+            <div class="stat">
+              <span class="num" data-count="3" data-pad="2">03</span>
+              <span class="lbl">个频道 / Channels</span>
+            </div>
+            <div class="stat">
+              <span class="num" style="font-size:0.62em;letter-spacing:0.02em">{stats.latest ? formatDate(stats.latest) : '——'}</span>
+              <span class="lbl">最近更新 / Updated</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        {[0, 1].map(() => (
+          <div class="marquee-group">
+            {tickerItems.map((item) => (
+              <>
+                <span>{item}</span>
+                <b>✦</b>
+              </>
+            ))}
+            <span>All generated. All mine.</span>
+            <b>✦</b>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <section class="wrap section">
+      <div class="section-head" data-reveal>
+        <span class="kicker">Channels — 03</span>
+        <h2 class="display gradient-text">三种造物，<br />一个世界。</h2>
+        <p class="section-note">
+          一个文件夹就是一件作品。把生成结果丢进来，站点自己收录、归档、排好版。
+        </p>
+      </div>
+
+      <div class="showcases">
+        {KIND_ORDER.map((kind, i) => {
+          const works = loadWorks(kind);
+          const meta = KIND_META[kind];
+          const tiles = works.filter((w) => w.cover).slice(0, 3);
+          return (
+            <a
+              class:list={['showcase', { 'is-reverse': i % 2 === 1 }]}
+              href={baseUrl(`${kind}/`)}
+              data-reveal
+              style={`--d:${i * 80}ms`}
+            >
+              <div class="showcase-top">
+                <span class="showcase-index">{meta.index} / {meta.en}</span>
+                <span class="right"><b>{String(works.length).padStart(2, '0')}</b> 件作品 <span>→</span></span>
+              </div>
+              <div class="showcase-body">
+                <div class="showcase-copy">
+                  <h3>{meta.label}</h3>
+                  <span class="en">{meta.en}</span>
+                  <p>{channelCopy[kind]}</p>
+                  <span class="showcase-cta">进入频道 <span aria-hidden="true">→</span></span>
+                </div>
+                <div class="showcase-media" aria-hidden="true">
+                  {tiles.map((w) => (
+                    <span class="tile">
+                      <img src={w.cover!} alt="" loading="eager" decoding="async" />
+                    </span>
+                  ))}
+                  {tiles.length < 3 && (
+                    <span class="tile tile-more">
+                      <span>全部作品</span>
+                      <b>{String(works.length).padStart(2, '0')} →</b>
+                    </span>
+                  )}
+                </div>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+
+    <section class="wrap section">
+      <div class="section-bar" data-reveal>
+        <span class="kicker">最新产出 — Latest</span>
+        <span class="rail-hint"><span aria-hidden="true">←</span> 拖动浏览 <span aria-hidden="true">→</span></span>
+      </div>
+      <div class="rail" data-rail>
+        {recent.map((w, i) => (
+          <a
+            class="work-card"
+            href={itemHref(w.kind, w.slug, 'playUrl' in w ? w.playUrl : undefined)}
+            style={`animation-delay:${Math.min(i * 50, 400)}ms`}
+          >
+            <span class="frame">
+              {w.cover ? <img src={w.cover} alt={w.coverAlt} loading={i < 4 ? 'eager' : 'lazy'} decoding="async" /> : null}
+              {isNew(w.date) && <span class="badge badge-new">NEW</span>}
+              <span class="view-hint" aria-hidden="true">↗</span>
+            </span>
+            <span class="meta">
+              <h3>{w.title}</h3>
+              <span class="date">{formatDate(w.date)}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ---------- hero aurora ---------- */
+    const canvas = document.getElementById('aurora') as HTMLCanvasElement | null;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      const blobs = [
+        { rgb: '216,255,79', x: 0.22, y: 0.3, r: 0.5, sx: 0.11, sy: 0.08, ph: 0.0, a: 0.36 },
+        { rgb: '110,180,255', x: 0.74, y: 0.22, r: 0.44, sx: 0.08, sy: 0.12, ph: 2.1, a: 0.26 },
+        { rgb: '0,225,180', x: 0.64, y: 0.76, r: 0.42, sx: 0.1, sy: 0.07, ph: 4.2, a: 0.2 },
+        { rgb: '170,120,255', x: 0.28, y: 0.82, r: 0.38, sx: 0.07, sy: 0.1, ph: 1.2, a: 0.18 },
+      ];
+
+      let w = 0;
+      let h = 0;
+      let raf = 0;
+      let t0 = performance.now();
+      let visible = true;
+
+      const resize = () => {
+        const rect = (canvas.parentElement as HTMLElement).getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        canvas.width = Math.max(1, Math.round(rect.width * dpr));
+        canvas.height = Math.max(1, Math.round(rect.height * dpr));
+        w = canvas.width;
+        h = canvas.height;
+      };
+
+      const paint = (now: number) => {
+        if (!ctx) return;
+        const t = (now - t0) / 1000;
+        ctx.clearRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'lighter';
+        for (const b of blobs) {
+          const x = (b.x + Math.sin(t * b.sx + b.ph) * 0.13) * w;
+          const y = (b.y + Math.cos(t * b.sy + b.ph * 1.4) * 0.11) * h;
+          const radius = b.r * Math.max(w, h) * (0.92 + Math.sin(t * 0.35 + b.ph) * 0.07);
+          const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+          g.addColorStop(0, `rgba(${b.rgb},${b.a})`);
+          g.addColorStop(0.55, `rgba(${b.rgb},${b.a * 0.32})`);
+          g.addColorStop(1, `rgba(${b.rgb},0)`);
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+        }
+      };
+
+      const loop = (now: number) => {
+        if (visible) paint(now);
+        raf = requestAnimationFrame(loop);
+      };
+
+      resize();
+      if (reduce) {
+        paint(performance.now());
+      } else {
+        raf = requestAnimationFrame(loop);
+        new IntersectionObserver(
+          ([entry]) => {
+            visible = entry.isIntersecting;
+          },
+          { threshold: 0 },
+        ).observe(canvas);
+      }
+
+      let resizeTimer: number | undefined;
+      window.addEventListener('resize', () => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(() => {
+          resize();
+          if (reduce) paint(performance.now());
+        }, 150);
+      });
+
+      window.addEventListener('pagehide', () => cancelAnimationFrame(raf));
+    }
+
+    /* ---------- stat count-up ---------- */
+    if (!reduce) {
+      document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+        const target = Number(el.dataset.count || 0);
+        const pad = Number(el.dataset.pad || 0);
+        const dur = 1300;
+        const start = performance.now();
+        const tick = (now: number) => {
+          const p = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - p, 4);
+          const value = Math.round(target * eased);
+          el.textContent = pad ? String(value).padStart(pad, '0') : String(value);
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    }
+
+    /* ---------- draggable rail ---------- */
+    document.querySelectorAll<HTMLElement>('[data-rail]').forEach((rail) => {
+      let down = false;
+      let startX = 0;
+      let startLeft = 0;
+      let moved = 0;
+
+      rail.addEventListener('pointerdown', (e) => {
+        down = true;
+        moved = 0;
+        startX = e.clientX;
+        startLeft = rail.scrollLeft;
+        rail.classList.add('is-dragging');
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!down) return;
+        const dx = e.clientX - startX;
+        moved = Math.max(moved, Math.abs(dx));
+        if (moved > 4) rail.scrollLeft = startLeft - dx;
+      });
+
+      const end = () => {
+        down = false;
+        rail.classList.remove('is-dragging');
+      };
+      window.addEventListener('pointerup', end);
+      window.addEventListener('pointercancel', end);
+
+      rail.addEventListener(
+        'click',
+        (e) => {
+          if (moved > 6) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        },
+        true,
+      );
+    });
+  </script>
+</Base>

@@ -1,0 +1,29 @@
+---
+import { baseUrl } from '../lib/works';
+
+interface Props {
+  active?: 'images' | 'videos' | 'games' | null;
+}
+const { active = null } = Astro.props;
+
+const links = [
+  { key: 'images', href: baseUrl('images/'), label: '影像' },
+  { key: 'videos', href: baseUrl('videos/'), label: '动态' },
+  { key: 'games', href: baseUrl('games/'), label: '游乐' },
+] as const;
+---
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href={baseUrl()} aria-label="返回首页">
+      <span class="mark" aria-hidden="true"></span>
+      <span>AGENTIC<em> / </em>WORLD</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      {links.map((link) => (
+        <a href={link.href} aria-current={active === link.key ? 'page' : undefined}>{link.label}</a>
+      ))}
+      <a class="nav-ext" href="https://github.com/TheScenery/my-agentic-world" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+  </div>
+</header>

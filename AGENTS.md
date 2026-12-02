@@ -1,0 +1,59 @@
+# AGENTS.md — 给未来的智能体
+
+这个仓库是一个个人 agentic portal：展示 AI 生成的影像、动态和小游戏。
+**最重要的约定：内容即文件夹。** 不要引入 CMS、数据库或后台。
+
+## 结构
+
+```
+public/works/<images|videos|games>/<slug>/
+  meta.json          # 唯一的内容元数据
+  ...assets          # 图片 / 视频 / 游戏文件
+src/lib/works.ts      # 内容扫描 + 校验 + 排序 + 统计
+src/pages/            # index / images / videos / games / play/[slug] / 404 / works.json
+src/styles/global.css # 设计系统（唯一的样式文件）
+src/components/       # SiteHeader / SiteFooter / Ticker
+scripts/new-work.mjs  # 新增作品脚手架
+scripts/make-demo-*   # 示例素材生成（可删除）
+```
+
+## 添加作品
+
+优先使用脚手架：
+
+```bash
+npm run new <image|video|game> <slug> "标题"
+```
+
+然后放素材、补 `meta.json`。字段定义见 `README.md`。
+`src/lib/works.ts` 会严格校验：缺 `title` / `date`、文件名不存在、日期格式错误都会让构建失败并打印具体路径。
+
+- 图片扩展名：`jpg jpeg png webp avif gif svg`
+- 视频扩展名：`mp4 webm m4v mov`（浏览器兼容性最好的是 mp4 / h264）
+- 游戏入口默认 `index.html`，会被嵌在 `/play/<slug>/` 的全屏 iframe 里
+
+## 设计系统
+
+- 深色底 `#050506`，主文字 `#f5f5f7`，强调色酸性绿 `#d8ff4f`
+- 字体：SF Pro / 系统中文字体；不加载网络字体
+- 大字号、紧字距、大留白；玻璃质感（backdrop-filter）用于导航和浮层
+- 圆角：卡片 22px，大面板 30px；发丝线 `rgba(255,255,255,.08)`
+- 动效：`cubic-bezier(.22,1,.36,1)`；`[data-reveal]` 用 IntersectionObserver 进场
+- 必须尊重 `prefers-reduced-motion`（含 animation-delay 置 0）
+- 中英混排：中文标题 + 等宽字体英文小标签
+
+## 代码约定
+
+- 只用 Astro + 原生 CSS/JS，不引入 UI 框架（React/Vue）和 CSS 框架，保持零客户端依赖
+- 页面脚本写在 `.astro` 的 `<script>` 里；不要跨页面共享状态
+- 新增交互要同时检查键盘操作与移动端
+- 改 `meta.json` 契约时，必须同步 `src/lib/works.ts`、`README.md`、`scripts/new-work.mjs`
+
+## 验证
+
+```bash
+npm run build      # 必须通过
+npm run dev        # 本地预览
+```
+
+构建会扫描全部作品；任何内容错误都会在这里暴露。

@@ -1,0 +1,82 @@
+---
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: 'images' | 'videos' | 'games' | null;
+  chrome?: boolean;
+  bodyClass?: string;
+}
+
+const {
+  title = '个人造物宇宙',
+  description = '一个由模型生成、由人策展的造物档案：影像、动态与可以直接玩的小游戏。',
+  active = null,
+  chrome = true,
+  bodyClass = '',
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL;
+const site = Astro.site ?? new URL('https://thescenery.github.io');
+const canonical = new URL(Astro.url.pathname, site).href;
+const fullTitle = title === '个人造物宇宙' ? `MY AGENTIC WORLD — ${title}` : `${title} — MY AGENTIC WORLD`;
+const ogImage = new URL(`${base}og.png`, site).href;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <meta name="theme-color" content="#07080a" />
+    <meta name="color-scheme" content="dark" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MY AGENTIC WORLD" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link rel="alternate" type="application/json" href={`${base}works.json`} title="作品索引 JSON" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body class={bodyClass}>
+    <div class="grain" aria-hidden="true"></div>
+    {chrome && <SiteHeader active={active} />}
+    <slot />
+    {chrome && <SiteFooter />}
+
+    <script>
+      const items = Array.from(document.querySelectorAll('[data-reveal]'));
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce || !('IntersectionObserver' in window)) {
+        items.forEach((el) => el.classList.add('is-in'));
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-in');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.04 },
+        );
+        items.forEach((el) => io.observe(el));
+      }
+    </script>
+  </body>
+</html>

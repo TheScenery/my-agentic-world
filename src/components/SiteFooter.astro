@@ -1,0 +1,27 @@
+---
+import { baseUrl } from '../lib/works';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <p class="footer-note">
+        由人类策展，由智能体建造。<br />
+        这里收录我 <b>和模型一起造出来</b> 的东西。
+      </p>
+      <nav class="footer-links" aria-label="页脚导航">
+        <a href={baseUrl('images/')}>影像</a>
+        <a href={baseUrl('videos/')}>动态</a>
+        <a href={baseUrl('games/')}>游乐</a>
+        <a href={baseUrl('works.json')}>INDEX</a>
+        <a href="https://github.com/TheScenery/my-agentic-world" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>
+      </nav>
+    </div>
+    <div class="footer-word" aria-hidden="true"><span>AGENTIC WORLD</span></div>
+    <div class="footer-meta">
+      <span>© {year} THE SCENERY · BUILT WITH ASTRO</span>
+      <span>NO CMS. JUST FOLDERS.</span>
+    </div>
+  </div>
+</footer>

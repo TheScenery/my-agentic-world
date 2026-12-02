@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<defs>
+  <filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="42"/></filter>
+  <filter id="s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+  <filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3"/><feColorMatrix type="saturate" values="0"/></filter>
+  <radialGradient id="vig" cx="50%" cy="45%" r="75%"><stop offset="50%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".7"/></radialGradient>
+  <radialGradient id="orb" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f2ffd0"/><stop offset=".35" stop-color="#d8ff4f" stop-opacity=".95"/><stop offset="1" stop-color="#d8ff4f" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="900" fill="#050506"/>
+<g filter="url(#b)"><rect x="300" y="210" width="220" height="190" rx="30" fill="#d8ff4f" opacity=".35"/><rect x="600" y="440" width="220" height="190" rx="30" fill="#d8ff4f" opacity=".3"/></g>
+<g><rect x="300" y="210" width="220" height="190" rx="30" fill="#d8ff4f" stroke="#d8ff4f"/><rect x="600" y="210" width="220" height="190" rx="30" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.12)"/><rect x="900" y="210" width="220" height="190" rx="30" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.12)"/><rect x="300" y="440" width="220" height="190" rx="30" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.12)"/><rect x="600" y="440" width="220" height="190" rx="30" fill="#d8ff4f" stroke="#d8ff4f"/><rect x="900" y="440" width="220" height="190" rx="30" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.12)"/><rect x="300" y="670" width="220" height="190" rx="30" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.12)"/><rect x="600" y="670" width="220" height="190" rx="30" fill="#d8ff4f" stroke="#d8ff4f"/><rect x="900" y="670" width="220" height="190" rx="30" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.12)"/></g>
+<rect width="1200" height="900" fill="url(#vig)"/>
+<rect width="1200" height="900" filter="url(#g)" opacity=".12" style="mix-blend-mode:overlay"/>
+</svg>

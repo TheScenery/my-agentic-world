@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import { KIND_META, formatDate, getStats, isNew, loadWorks, type GameWork } from '../lib/works';
+
+const works = loadWorks('games') as GameWork[];
+const stats = getStats();
+const tags = stats.tags.filter(([tag]) => works.some((w) => w.tags.includes(tag)));
+---
+
+<Base title="游乐" active="games" description={`${works.length} 个由模型编写、可在浏览器直接游玩的小游戏。`}>
+  <main>
+    <section class="wrap page-hero">
+      <p class="kicker">{KIND_META.games.index} — Playground</p>
+      <h1>游乐 <span class="en">PLAYGROUND</span></h1>
+      <div class="page-hero-foot">
+        <p class="page-desc">{KIND_META.games.blurb}</p>
+        <div class="page-count">
+          <b>{String(works.length).padStart(2, '0')}</b>
+          <small>个小游戏 / Games</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="filter-bar">
+        <div class="chips" data-filter>
+          <button class="chip" type="button" data-tag="" aria-pressed="true">全部 <span class="n">{works.length}</span></button>
+          {tags.map(([tag, count]) => (
+            <button class="chip" type="button" data-tag={tag} aria-pressed="false">{tag} <span class="n">{count}</span></button>
+          ))}
+        </div>
+        <span class="mono" style="color:var(--faint)">全屏运行 · 无需下载</span>
+      </div>
+
+      <div class="grid-3" data-gallery>
+        {works.map((work, i) => (
+          <a
+            class="work-card game-card"
+            href={work.playUrl}
+            data-tags={work.tags.join('|')}
+            style={`animation-delay:${Math.min(i * 60, 360)}ms`}
+          >
+            <span class="frame">
+              {work.cover && <img src={work.cover} alt={work.coverAlt} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />}
+              <span class="stamp">{KIND_META.games.en}</span>
+              <span class="launch">▶ 开始游戏</span>
+              {isNew(work.date) && <span class="badge badge-new">NEW</span>}
+            </span>
+            <span class="meta">
+              <h3>{work.title}</h3>
+              <span class="date">{formatDate(work.date)}</span>
+            </span>
+            {work.tags.length > 0 && (
+              <span class="tags">
+                {work.tags.map((tag) => <span>#{tag}</span>)}
+              </span>
+            )}
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter] .chip'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-tags]'));
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const tag = chip.dataset.tag || '';
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        cards.forEach((card) => {
+          const list = (card.dataset.tags || '').split('|').filter(Boolean);
+          card.classList.toggle('is-hidden', Boolean(tag) && !list.includes(tag));
+        });
+      });
+    });
+  </script>
+</Base>

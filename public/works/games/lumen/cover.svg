@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<defs>
+  <filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="42"/></filter>
+  <filter id="s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+  <filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3"/><feColorMatrix type="saturate" values="0"/></filter>
+  <radialGradient id="vig" cx="50%" cy="45%" r="75%"><stop offset="50%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".7"/></radialGradient>
+  <radialGradient id="orb" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f2ffd0"/><stop offset=".35" stop-color="#d8ff4f" stop-opacity=".95"/><stop offset="1" stop-color="#d8ff4f" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="900" fill="#050506"/>
+<g filter="url(#b)"><circle cx="560" cy="450" r="300" fill="#d8ff4f" opacity=".16"/></g>
+<g stroke="#d8ff4f" fill="none">
+  <circle cx="560" cy="450" r="190" opacity=".22"/>
+  <circle cx="560" cy="450" r="150" opacity=".14" stroke-dasharray="3 10"/>
+</g>
+<circle cx="560" cy="450" r="52" fill="url(#orb)"/>
+<circle cx="560" cy="450" r="16" fill="#fdffe6"/>
+<g fill="#d8ff4f">
+  <circle cx="860" cy="300" r="6" opacity=".85"/><circle cx="920" cy="420" r="4" opacity=".5"/>
+  <circle cx="790" cy="600" r="5" opacity=".65"/><circle cx="360" cy="250" r="4" opacity=".45"/>
+  <circle cx="300" cy="580" r="6" opacity=".7"/><circle cx="680" cy="180" r="3" opacity=".4"/>
+  <circle cx="980" cy="640" r="3" opacity=".35"/>
+</g>
+<rect width="1200" height="900" fill="url(#vig)"/>
+<rect width="1200" height="900" filter="url(#g)" opacity=".12" style="mix-blend-mode:overlay"/>
+</svg>

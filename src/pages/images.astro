@@ -1,0 +1,245 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  KIND_META,
+  baseUrl,
+  formatDate,
+  getStats,
+  isNew,
+  loadWorks,
+  type ImageWork,
+} from '../lib/works';
+
+const works = loadWorks('images') as ImageWork[];
+const stats = getStats();
+const tags = stats.tags.filter(([tag]) => works.some((w) => w.tags.includes(tag)));
+
+type Slide = {
+  src: string;
+  alt: string;
+  title: string;
+  slug: string;
+  date: string;
+  tags: string[];
+  description: string;
+  prompt: string | null;
+  model: string | null;
+  idx: number;
+  total: number;
+};
+
+const slides: Slide[] = [];
+works.forEach((work) => {
+  work.files.forEach((src, i) => {
+    slides.push({
+      src,
+      alt: `${work.title}${work.files.length > 1 ? ` — 第 ${i + 1} 张` : ''}`,
+      title: work.title,
+      slug: work.slug,
+      date: formatDate(work.date),
+      tags: work.tags,
+      description: work.description,
+      prompt: work.prompt,
+      model: work.model,
+      idx: i + 1,
+      total: work.files.length,
+    });
+  });
+});
+
+const firstSlideOf = new Map<string, number>();
+works.forEach((w) => {
+  const i = slides.findIndex((s) => s.slug === w.slug);
+  if (i >= 0) firstSlideOf.set(w.slug, i);
+});
+---
+
+<Base title="影像" active="images" description={`${works.length} 组由模型生成的图像与视觉实验。`}>
+  <main>
+    <section class="wrap page-hero">
+      <p class="kicker">{KIND_META.images.index} — Images</p>
+      <h1>影像 <span class="en">IMAGE STUDIES</span></h1>
+      <div class="page-hero-foot">
+        <p class="page-desc">{KIND_META.images.blurb}</p>
+        <div class="page-count">
+          <b>{String(works.length).padStart(2, '0')}</b>
+          <small>组作品 / Sets</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="filter-bar">
+        <div class="chips" data-filter>
+          <button class="chip" type="button" data-tag="" aria-pressed="true">全部 <span class="n">{works.length}</span></button>
+          {tags.map(([tag, count]) => (
+            <button class="chip" type="button" data-tag={tag} aria-pressed="false">{tag} <span class="n">{count}</span></button>
+          ))}
+        </div>
+        <span class="mono" style="color:var(--faint)">点击查看 · 支持左右翻阅</span>
+      </div>
+
+      <div class="masonry" data-gallery>
+        {works.map((work, i) => (
+          <button
+            class="work-card"
+            type="button"
+            data-slug={work.slug}
+            data-tags={work.tags.join('|')}
+            data-open={firstSlideOf.get(work.slug) ?? 0}
+            aria-label={`查看 ${work.title}`}
+            style={`animation-delay:${Math.min(i * 45, 300)}ms`}
+          >
+            <span class="frame">
+              {work.cover && <img src={work.cover} alt={work.coverAlt} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />}
+              {isNew(work.date) && <span class="badge badge-new">NEW</span>}
+              {work.files.length > 1 && <span class="badge badge-count">×{work.files.length}</span>}
+            </span>
+            <span class="meta">
+              <h3>{work.title}</h3>
+              <span class="date">{formatDate(work.date)}</span>
+            </span>
+            {work.tags.length > 0 && (
+              <span class="tags">
+                {work.tags.map((tag) => <span>#{tag}</span>)}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <dialog class="lightbox" id="lightbox" aria-label="作品预览">
+    <div class="lb-layout">
+      <div class="lb-media">
+        <img id="lb-img" alt="" />
+        <button class="lb-close" type="button" data-close aria-label="关闭">✕</button>
+        <button class="lb-nav lb-prev" type="button" data-prev aria-label="上一张">←</button>
+        <button class="lb-nav lb-next" type="button" data-next aria-label="下一张">→</button>
+        <span class="lb-count" id="lb-count">1 / 1</span>
+      </div>
+      <div class="lb-info">
+        <div>
+          <p class="lb-sub" id="lb-sub">—</p>
+          <h3 id="lb-title" style="margin-top:8px">—</h3>
+        </div>
+        <p id="lb-desc"></p>
+        <div class="lb-tags" id="lb-tags"></div>
+        <details class="prompt-block" id="lb-prompt-wrap">
+          <summary>Prompt</summary>
+          <pre id="lb-prompt"></pre>
+        </details>
+        <div class="lb-foot">
+          <span id="lb-model">—</span>
+          <a id="lb-original" href="#" target="_blank" rel="noopener">原图 ↗</a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="application/json" id="slides-json" set:html={JSON.stringify(slides).replace(/</g, '\\u003c')}></script>
+
+  <script>
+    const slides: {
+      src: string; alt: string; title: string; slug: string; date: string; tags: string[];
+      description: string; prompt: string | null; model: string | null; idx: number; total: number;
+    }[] = JSON.parse(document.getElementById('slides-json')?.textContent || '[]');
+
+    const dialog = document.getElementById('lightbox') as HTMLDialogElement;
+    const img = document.getElementById('lb-img') as HTMLImageElement;
+    const title = document.getElementById('lb-title') as HTMLElement;
+    const sub = document.getElementById('lb-sub') as HTMLElement;
+    const desc = document.getElementById('lb-desc') as HTMLElement;
+    const tagsEl = document.getElementById('lb-tags') as HTMLElement;
+    const promptWrap = document.getElementById('lb-prompt-wrap') as HTMLDetailsElement;
+    const promptEl = document.getElementById('lb-prompt') as HTMLElement;
+    const modelEl = document.getElementById('lb-model') as HTMLElement;
+    const original = document.getElementById('lb-original') as HTMLAnchorElement;
+    const counter = document.getElementById('lb-count') as HTMLElement;
+    const prevBtn = dialog.querySelector('[data-prev]') as HTMLButtonElement;
+    const nextBtn = dialog.querySelector('[data-next]') as HTMLButtonElement;
+
+    let current = 0;
+
+    function render(i: number) {
+      const s = slides[i];
+      if (!s) return;
+      current = i;
+      img.src = s.src;
+      img.alt = s.alt;
+      title.textContent = s.title;
+      sub.textContent = `${s.date} · ${s.idx} / ${s.total}`;
+      desc.textContent = s.description;
+      desc.style.display = s.description ? '' : 'none';
+      tagsEl.innerHTML = s.tags.map((t) => `<span class="lb-tag">${t}</span>`).join('');
+      tagsEl.style.display = s.tags.length ? '' : 'none';
+      if (s.prompt) {
+        promptWrap.style.display = '';
+        promptEl.textContent = s.prompt;
+      } else {
+        promptWrap.style.display = 'none';
+      }
+      modelEl.textContent = s.model ? `MODEL · ${s.model}` : 'AI GENERATED';
+      original.href = s.src;
+      counter.textContent = `${s.idx} / ${s.total}`;
+      counter.style.display = s.total > 1 ? '' : 'none';
+      prevBtn.disabled = i === 0;
+      nextBtn.disabled = i === slides.length - 1;
+    }
+
+    function open(i: number) {
+      render(i);
+      if (!dialog.open) dialog.showModal();
+      document.body.style.overflow = 'hidden';
+    }
+
+    function close() {
+      dialog.close();
+    }
+
+    function step(delta: number) {
+      const next = current + delta;
+      if (next >= 0 && next < slides.length) render(next);
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-open]').forEach((btn) => {
+      btn.addEventListener('click', () => open(Number(btn.dataset.open)));
+    });
+
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) close();
+    });
+    dialog.querySelector('[data-close]')?.addEventListener('click', close);
+    prevBtn.addEventListener('click', () => step(-1));
+    nextBtn.addEventListener('click', () => step(1));
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'ArrowRight') step(1);
+    });
+    dialog.addEventListener('close', () => {
+      document.body.style.overflow = '';
+    });
+
+    // 标签筛选
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter] .chip'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-tags]'));
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const tag = chip.dataset.tag || '';
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        cards.forEach((card) => {
+          const list = (card.dataset.tags || '').split('|').filter(Boolean);
+          card.classList.toggle('is-hidden', Boolean(tag) && !list.includes(tag));
+        });
+      });
+    });
+
+    // 通过 #slug 深链直接打开对应作品
+    if (location.hash.length > 1) {
+      const slug = decodeURIComponent(location.hash.slice(1));
+      const card = document.querySelector<HTMLElement>(`[data-slug="${CSS.escape(slug)}"]`);
+      if (card) open(Number(card.dataset.open));
+    }
+  </script>
+</Base>

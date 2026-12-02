@@ -1,0 +1,9 @@
+{
+  "title": "共振 SIGNAL",
+  "description": "记住九个方格亮起的顺序，再原样点回去。每过一轮，序列就会多一个信号。",
+  "date": "2026-11-15",
+  "tags": ["记忆", "音律"],
+  "cover": "cover.svg",
+  "coverAlt": "九宫格中部分方格亮起的游戏封面",
+  "entry": "index.html"
+}

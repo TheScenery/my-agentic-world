@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>SIGNAL · 共振</title>
+<style>
+  :root { --acid:#d8ff4f; --bg:#050506; --ink:#f5f5f7; --dim:#9a9aa0; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); overflow:hidden; }
+  body { font-family:var(--mono); color:var(--ink); user-select:none; touch-action:manipulation; -webkit-tap-highlight-color:transparent; display:grid; place-items:center; }
+  .stage { position:relative; width:min(86vmin, 480px); display:flex; flex-direction:column; gap:16px; padding:16px; }
+  .top { display:flex; justify-content:space-between; align-items:baseline; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--dim); }
+  .top b { color:var(--ink); font-weight:400; margin-left:6px; font-variant-numeric:tabular-nums; }
+  #status { color:var(--acid); letter-spacing:.18em; }
+  .board { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; aspect-ratio:1; }
+  .cell { position:relative; border:1px solid rgba(255,255,255,.1); border-radius:18px; background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.012)); cursor:pointer; transition:background .12s ease, border-color .12s ease, transform .12s ease, box-shadow .18s ease; }
+  .cell::after { content:""; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 1px 0 rgba(255,255,255,.06); }
+  .cell:hover { border-color:rgba(255,255,255,.22); }
+  .cell.lit { background:var(--acid); border-color:var(--acid); box-shadow:0 0 60px rgba(216,255,79,.45); transform:scale(.98); }
+  .cell.err { background:#ff5f4a; border-color:#ff5f4a; box-shadow:0 0 60px rgba(255,95,74,.4); }
+  .cell i { position:absolute; left:14px; top:12px; font-style:normal; font-size:9px; letter-spacing:.16em; color:rgba(255,255,255,.22); }
+  .cell.lit i { color:rgba(0,0,0,.45); }
+  .foot { display:flex; justify-content:space-between; font-size:8.5px; letter-spacing:.18em; text-transform:uppercase; color:#5e5e64; }
+  .overlay { position:absolute; inset:-40px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; background:radial-gradient(60% 60% at 50% 45%, rgba(5,5,6,.8), rgba(5,5,6,.96)); backdrop-filter:blur(6px); opacity:0; pointer-events:none; transition:opacity .4s ease; }
+  .overlay.show { opacity:1; pointer-events:auto; }
+  .kicker { margin:0; font-size:9.5px; letter-spacing:.26em; text-transform:uppercase; color:var(--dim); }
+  h1 { margin:4px 0 0; font-size:clamp(44px, 8.5vw, 76px); letter-spacing:-.03em; line-height:.95; font-weight:600; }
+  .sub { margin:0; font-size:12px; letter-spacing:.5em; text-indent:.5em; color:var(--acid); }
+  .desc { margin:10px 0 0; max-width:28ch; font-size:12px; line-height:1.9; color:var(--dim); }
+  button { margin-top:10px; padding:12px 24px; border:1px solid var(--acid); border-radius:999px; background:var(--acid); color:#0b0c00; font-family:var(--mono); font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; cursor:pointer; transition:transform .25s ease, box-shadow .25s ease; }
+  button:hover { transform:translateY(-2px); box-shadow:0 12px 40px rgba(216,255,79,.3); }
+  .score { font-size:46px; letter-spacing:-.03em; line-height:1; font-variant-numeric:tabular-nums; }
+  .best { font-size:9.5px; letter-spacing:.16em; color:#5e5e64; }
+  .shake { animation:shake .4s ease; }
+  @keyframes shake { 20% { transform:translateX(-7px); } 40% { transform:translateX(6px); } 60% { transform:translateX(-4px); } 80% { transform:translateX(3px); } }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="top">
+    <span>Round<b id="round">0</b></span>
+    <span id="status">待启动</span>
+    <span>Best<b id="best">0</b></span>
+  </div>
+  <div class="board" id="board">
+    <button class="cell" data-i="0"><i>01</i></button>
+    <button class="cell" data-i="1"><i>02</i></button>
+    <button class="cell" data-i="2"><i>03</i></button>
+    <button class="cell" data-i="3"><i>04</i></button>
+    <button class="cell" data-i="4"><i>05</i></button>
+    <button class="cell" data-i="5"><i>06</i></button>
+    <button class="cell" data-i="6"><i>07</i></button>
+    <button class="cell" data-i="7"><i>08</i></button>
+    <button class="cell" data-i="8"><i>09</i></button>
+  </div>
+  <div class="foot"><span>Watch · Repeat</span><span>信号 / Signal</span></div>
+
+  <div class="overlay show" id="overlay">
+    <p class="kicker">Generative arcade · 02</p>
+    <h1>SIGNAL</h1>
+    <p class="sub">共 振</p>
+    <p class="desc" id="desc">记住方格亮起的顺序，然后原样点回去。<br />每过一轮，序列会多一个信号。</p>
+    <div class="score" id="final" style="display:none">0</div>
+    <div class="best" id="bestline" style="display:none">Best — 0</div>
+    <button id="start">开始 <span>↵</span></button>
+  </div>
+</div>
+<script>
+(() => {
+  const cells = Array.from(document.querySelectorAll('.cell'));
+  const overlay = document.getElementById('overlay');
+  const startBtn = document.getElementById('start');
+  const roundEl = document.getElementById('round');
+  const bestEl = document.getElementById('best');
+  const statusEl = document.getElementById('status');
+  const finalEl = document.getElementById('final');
+  const bestLine = document.getElementById('bestline');
+  const desc = document.getElementById('desc');
+  const stage = document.getElementById('stage');
+
+  const freqs = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  let seq = [], round = 0, input = 0, accepting = false, running = false;
+  let best = Number(localStorage.getItem('signal-best') || 0);
+  bestEl.textContent = String(best);
+  let audio = null;
+
+  function initAudio() {
+    if (audio) return;
+    try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; }
+  }
+  function tone(i, dur = 0.32) {
+    if (!audio) return;
+    const t = audio.currentTime;
+    const o = audio.createOscillator();
+    const g = audio.createGain();
+    o.type = 'triangle';
+    o.frequency.value = freqs[i];
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.07, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audio.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+
+  function flash(i, ms = 340, cls = 'lit') {
+    const cell = cells[i];
+    cell.classList.add(cls);
+    setTimeout(() => cell.classList.remove(cls), ms);
+  }
+
+  async function playback() {
+    accepting = false;
+    statusEl.textContent = '观察序列';
+    await wait(420);
+    for (const i of seq) {
+      flash(i);
+      tone(i);
+      await wait(460);
+      await wait(120);
+    }
+    statusEl.textContent = '你的回合';
+    input = 0;
+    accepting = true;
+  }
+
+  function nextRound() {
+    round += 1;
+    roundEl.textContent = String(round);
+    seq.push(Math.floor(Math.random() * 9));
+    setTimeout(playback, 480);
+  }
+
+  function gameOver() {
+    running = false;
+    accepting = false;
+    if (round > best) {
+      best = round;
+      localStorage.setItem('signal-best', String(best));
+      bestEl.textContent = String(best);
+    }
+    desc.style.display = 'none';
+    finalEl.style.display = '';
+    bestLine.style.display = '';
+    finalEl.textContent = String(round);
+    bestLine.textContent = 'Best — ' + best;
+    startBtn.innerHTML = '再来一局 <span>↵</span>';
+    overlay.classList.add('show');
+    statusEl.textContent = '信号中断';
+  }
+
+  function start() {
+    initAudio();
+    if (audio && audio.state === 'suspended') audio.resume();
+    seq = [Math.floor(Math.random() * 9)];
+    round = 0;
+    input = 0;
+    running = true;
+    accepting = false;
+    overlay.classList.remove('show');
+    desc.style.display = '';
+    finalEl.style.display = 'none';
+    bestLine.style.display = 'none';
+    startBtn.innerHTML = '开始 <span>↵</span>';
+    nextRound();
+  }
+
+  cells.forEach((cell) => {
+    cell.addEventListener('click', () => {
+      if (!accepting || !running) return;
+      const i = Number(cell.dataset.i);
+      flash(i, 200);
+      tone(i, 0.25);
+      if (i === seq[input]) {
+        input += 1;
+        if (input === seq.length) {
+          accepting = false;
+          statusEl.textContent = '通过';
+          setTimeout(nextRound, 700);
+        }
+      } else {
+        flash(i, 500, 'err');
+        stage.classList.add('shake');
+        setTimeout(() => stage.classList.remove('shake'), 420);
+        setTimeout(() => tone(110, 0.5), 120);
+        gameOver();
+      }
+    });
+  });
+
+  startBtn.addEventListener('click', start);
+  window.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && !running) { e.preventDefault(); start(); }
+    if (running && accepting && /^[1-9]$/.test(e.key)) cells[Number(e.key) - 1].click();
+  });
+})();
+</script>
+</body>
+</html>
