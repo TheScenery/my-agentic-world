@@ -39,6 +39,17 @@ npm run add:video -- <文件> <slug> "标题" [--prompt "..."] [--tags a,b]
 展示媒体、模型 / 工具 / params / prompt（可复制）、同频道推荐和上下件导航。
 
 **卡片必须链接到 `work.url`**，不要再用弹窗作为主要浏览路径；`.url` 由 `src/lib/works.ts` 统一生成。
+
+## 首屏影片
+
+首页首屏会取第一条 `featured: true` 的视频作为背景影片：
+
+- 必须静音自动播放、循环、`playsinline`
+- 尊重 `prefers-reduced-motion`（不自动播放，停在 poster）
+- 右上角声音开关切换 `video.muted`
+- 页面滚出视口时暂停，回来再播
+
+没有 featured 视频时回退到原来的 Aurora canvas。
 新增与 AI 出处相关的字段时，同步：`meta.json` → `works.ts` → 详情页 → README。
 `src/lib/works.ts` 会严格校验：缺 `title` / `date`、文件名不存在、日期格式错误都会让构建失败并打印具体路径。
 

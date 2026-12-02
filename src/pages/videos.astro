@@ -49,7 +49,11 @@ const tags = stats.tags.filter(([tag]) => works.some((w) => w.tags.includes(tag)
               <video class="preview" muted loop playsinline preload="none" aria-hidden="true"></video>
               <span class="play-badge"><i>▶</i></span>
               {work.duration && <span class="duration">{work.duration}</span>}
-              {isNew(work.date) && <span class="badge badge-new">NEW</span>}
+              {work.featured ? (
+                <span class="badge badge-featured">Portal film</span>
+              ) : (
+                isNew(work.date) && <span class="badge badge-new">NEW</span>
+              )}
             </span>
             <span class="meta">
               <h3>{work.title}</h3>

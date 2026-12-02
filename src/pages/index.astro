@@ -1,11 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
-import { KIND_META, KIND_ORDER, baseUrl, formatDate, getStats, isNew, loadWorks, type Kind } from '../lib/works';
+import {
+  KIND_META,
+  KIND_ORDER,
+  baseUrl,
+  formatDate,
+  getStats,
+  isNew,
+  loadWorks,
+  type Kind,
+  type VideoWork,
+} from '../lib/works';
 
 const stats = getStats();
 const all = KIND_ORDER.flatMap((kind) => loadWorks(kind));
 const recent = [...all].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
 const tickerItems = [...all].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8).map((w) => w.title);
+const film = (loadWorks('videos') as VideoWork[]).find((w) => w.featured) ?? null;
 
 const channelCopy: Record<Kind, string> = {
   images: '用模型把想法变成画面。每一组都保留了生成时的 prompt，点开就能回到当时的创作现场。',
@@ -17,19 +28,54 @@ const channelCopy: Record<Kind, string> = {
 
 <Base>
   <main>
-    <section class="hero">
-      <div class="hero-bg" aria-hidden="true"><canvas id="aurora"></canvas></div>
+    <section class:list={['hero', { 'hero--film': Boolean(film) }]}>
+      {film ? (
+        <div class="hero-media" aria-hidden="true">
+          <video
+            class="hero-media-video"
+            id="hero-video"
+            poster={film.poster ?? undefined}
+            muted
+            loop
+            playsinline
+            preload="auto"
+          >
+            <source src={film.video} type="video/mp4" />
+          </video>
+          <div class="hero-media-scrim"></div>
+        </div>
+      ) : (
+        <div class="hero-bg" aria-hidden="true"><canvas id="aurora"></canvas></div>
+      )}
+
+      {film && (
+        <button class="hero-sound" id="hero-sound" type="button" aria-pressed="false">
+          <span aria-hidden="true">♪</span>
+          <span id="hero-sound-label">声音</span>
+        </button>
+      )}
+
       <div class="wrap hero-inner">
-        <span class="hero-kicker"><span class="dot"></span>Personal agentic portal · Est. 2026</span>
+        <span class="hero-kicker">
+          <span class="dot"></span>
+          {film ? `Portal film · ${film.model ?? 'generated'}` : 'Personal agentic portal · Est. 2026'}
+        </span>
         <h1 class="hero-title">
           <span class="row">My agentic</span>
           <span class="row"><span class="outline">world</span><span class="accent">.</span></span>
         </h1>
         <div class="hero-foot">
-          <p class="hero-lede">
-            这里是我和模型一起造出来的东西——<strong>影像、动态，以及可以直接上手玩的小游戏</strong>。
-            没有后台，没有 CMS，只有一个一个文件夹。
-          </p>
+          <div class="hero-copy">
+            <p class="hero-lede">
+              这里是我和模型一起搭出来的一个小世界——<strong>影像、动态，以及可以直接上手玩的小游戏</strong>。
+              没有后台，没有 CMS，只有一个一个文件夹。
+            </p>
+            {film && (
+              <a class="hero-credit" href={film.url}>
+                先导片《{film.title}》· 由模型生成 <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
           <div class="hero-stats">
             <div class="stat">
               <span class="num" data-count={stats.total} data-pad="2">{String(stats.total).padStart(2, '0')}</span>
@@ -145,9 +191,37 @@ const channelCopy: Record<Kind, string> = {
   </main>
 
   <script>
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---------- hero film ---------- */
+    const heroVideo = document.getElementById('hero-video') as HTMLVideoElement | null;
+    const soundBtn = document.getElementById('hero-sound') as HTMLButtonElement | null;
+
+    if (heroVideo) {
+      if (reduce) {
+        heroVideo.pause();
+      } else {
+        heroVideo.play().catch(() => {});
+        new IntersectionObserver(
+          ([entry]) => {
+            if (entry.isIntersecting) heroVideo.play().catch(() => {});
+            else heroVideo.pause();
+          },
+          { threshold: 0.04 },
+        ).observe(heroVideo);
+      }
+
+      soundBtn?.addEventListener('click', () => {
+        heroVideo.muted = !heroVideo.muted;
+        const muted = heroVideo.muted;
+        soundBtn.setAttribute('aria-pressed', String(!muted));
+        const label = document.getElementById('hero-sound-label');
+        if (label) label.textContent = muted ? '声音' : '静音';
+      });
+    }
+
     /* ---------- hero aurora ---------- */
     const canvas = document.getElementById('aurora') as HTMLCanvasElement | null;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (canvas) {
       const ctx = canvas.getContext('2d');

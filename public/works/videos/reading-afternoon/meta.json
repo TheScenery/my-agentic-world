@@ -13,7 +13,7 @@
   "poster": "poster.jpg",
   "duration": "0:05",
   "prompt": "一个人正在读书，固定镜头",
-  "model": "Bailian · Video Generate",
+  "model": "happyhorse-1.1-t2v",
   "tool": "bl video generate",
   "params": {
     "分辨率": "1920×1080",

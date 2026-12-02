@@ -434,6 +434,141 @@ ul {
   white-space: nowrap;
 }
 
+/* ---------- hero film ---------- */
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #050506;
+}
+
+.hero-media-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 44%;
+  filter: saturate(1.06) brightness(0.9);
+  transform: scale(1.015);
+}
+
+.hero-media-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(5, 5, 6, 0.76) 0%,
+      rgba(5, 5, 6, 0.18) 26%,
+      rgba(5, 5, 6, 0.3) 50%,
+      rgba(5, 5, 6, 0.94) 100%
+    ),
+    linear-gradient(90deg, rgba(5, 5, 6, 0.5) 0%, rgba(5, 5, 6, 0) 60%);
+}
+
+.hero--film {
+  min-height: min(56.25vw, 94svh);
+}
+
+.hero-sound {
+  position: absolute;
+  top: 20px;
+  right: var(--pad);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(5, 5, 6, 0.42);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition: all 0.25s var(--ease);
+}
+
+.hero-sound:hover {
+  background: var(--acid);
+  border-color: var(--acid);
+  color: var(--acid-ink);
+}
+
+.hero-sound[aria-pressed="true"] {
+  border-color: rgba(216, 255, 79, 0.55);
+  color: var(--acid);
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 36ch;
+}
+
+.hero-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+  transition: color 0.25s, border-color 0.25s;
+}
+
+.hero-credit:hover {
+  border-color: var(--acid);
+  color: var(--acid);
+}
+
+.badge-featured {
+  top: 12px;
+  left: 12px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: var(--acid);
+  color: var(--acid-ink);
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .hero.hero--film {
+    display: block;
+    min-height: 0;
+    padding-top: 0;
+    padding-bottom: clamp(20px, 5vh, 36px);
+  }
+
+  .hero--film .hero-media {
+    position: relative;
+    inset: auto;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .hero--film .hero-media-scrim {
+    display: none;
+  }
+
+  .hero--film .hero-sound {
+    top: 12px;
+    right: 12px;
+  }
+
+  .hero--film .hero-inner {
+    padding-top: 26px;
+  }
+}
+
 /* ---------- marquee ---------- */
 .marquee {
   overflow: hidden;
@@ -2287,6 +2422,10 @@ dialog.shot-dialog::backdrop {
     opacity: 1;
     transform: none;
     filter: none;
+  }
+
+  .hero-sound {
+    display: none;
   }
 
   .marquee-track {

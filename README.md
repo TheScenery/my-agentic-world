@@ -4,6 +4,8 @@
 
 没有后台，没有数据库，没有 CMS。一件作品就是一个文件夹，丢进 `public/works/` 就会被自动收录、归档、排版。
 
+首页首屏是门户同名先导片《AGENTIC WORLD》——由 `happyhorse-1.1-t2v` 生成，自动静音循环播放，可点右上角开声音。
+
 ## 快速开始
 
 ```bash
@@ -24,7 +26,8 @@ npm run new image tidal-memory "潮汐记忆"
 
 ```bash
 npm run add:video -- ~/Downloads/clip.mp4 reading-afternoon "读书的午后" \
-  --prompt "一个人正在读书，固定镜头" --tags 人物,日常
+  --prompt "一个人正在读书，固定镜头" --tags 人物,日常 \
+  --model "happyhorse-1.1-t2v" --tool "bl video generate"
 ```
 
 ### 目录约定
@@ -75,7 +78,7 @@ public/works/
 | `model` | | 使用的模型，例如 `Seedream 4.0`、`Bailian · Video Generate` |
 | `tool` | | 生成工具 / 命令，例如 `bl video generate`、`FFmpeg` |
 | `params` | | 自定义参数对象，键值对会原样展示，例如 `{ "分辨率": "1920×1080" }` |
-| `featured` | | 预留字段 |
+| `featured` | | 视频设为 `true` 会成为首页首屏影片（自动静音循环 + 声音开关） |
 
 按类型追加：
 
@@ -122,7 +125,7 @@ npx vercel
 
 ## 关于示例内容
 
-`public/works/` 里的 11 件示例作品是**程序生成的占位素材**：
+`public/works/` 里早期的 11 件示例作品是**程序生成的占位素材**（现在站点共 13 件）：
 
 - 图片：`node scripts/make-demo-art.mjs`（SVG 生成艺术 + ffmpeg 分形）
 - 视频：`bash scripts/make-demo-video.sh`（ffmpeg 滤镜）
