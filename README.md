@@ -20,6 +20,13 @@ npm run new image tidal-memory "潮汐记忆"
 
 然后按提示把素材放进对应文件夹，编辑 `meta.json` 即可。
 
+如果已经有一段现成的视频，一条命令就能收录（自动重封装、抽封面、读时长）：
+
+```bash
+npm run add:video -- ~/Downloads/clip.mp4 reading-afternoon "读书的午后" \
+  --prompt "一个人正在读书，固定镜头" --tags 人物,日常
+```
+
 ### 目录约定
 
 ```

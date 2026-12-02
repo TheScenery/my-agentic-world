@@ -25,7 +25,13 @@ scripts/make-demo-*   # 示例素材生成（可删除）
 npm run new <image|video|game> <slug> "标题"
 ```
 
-然后放素材、补 `meta.json`。字段定义见 `README.md`。
+已经有一段本地视频时，用一键收录（复制、faststart 重封装、抽中间帧、读时长、写 meta）：
+
+```bash
+npm run add:video -- <文件> <slug> "标题" [--prompt "..."] [--tags a,b]
+```
+
+其他类型放素材、补 `meta.json`。字段定义见 `README.md`。
 `src/lib/works.ts` 会严格校验：缺 `title` / `date`、文件名不存在、日期格式错误都会让构建失败并打印具体路径。
 
 - 图片扩展名：`jpg jpeg png webp avif gif svg`

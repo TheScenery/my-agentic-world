@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "new": "node scripts/new-work.mjs"
+    "new": "node scripts/new-work.mjs",
+    "add:video": "node scripts/add-video.mjs"
   },
   "dependencies": {
     "astro": "^5.0.0"
