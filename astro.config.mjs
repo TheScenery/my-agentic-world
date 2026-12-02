@@ -1,8 +1,7 @@
 // https://astro.build/config
 import { defineConfig } from 'astro/config';
 
-const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
-const site = process.env.SITE_URL ?? (vercelHost ? `https://${vercelHost}` : 'http://localhost:4321');
+const site = process.env.SITE_URL ?? 'https://agentic-world.thescenery.top';
 const base = process.env.BASE_PATH ?? '/';
 
 export default defineConfig({
