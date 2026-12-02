@@ -1,0 +1,13 @@
+{
+  "title": "读书的午后",
+  "description": "固定镜头的一段午后：一个人坐在沙发上翻书，光线从窗帘后面慢慢移过来。5 秒，一镜到底，没有剪辑。",
+  "date": "2026-12-01",
+  "tags": ["人物", "日常", "一镜到底"],
+  "cover": "poster.jpg",
+  "coverAlt": "一位穿米色毛衣的年轻女性坐在沙发上读书",
+  "video": "clip.mp4",
+  "poster": "poster.jpg",
+  "duration": "0:05",
+  "prompt": "一个人正在读书，固定镜头",
+  "model": "Bailian · Video Generate"
+}
