@@ -36,7 +36,6 @@ const channelCopy: Record<Kind, string> = {
             id="hero-video"
             poster={film.poster ?? undefined}
             muted
-            loop
             playsinline
             preload="auto"
           >
@@ -50,7 +49,7 @@ const channelCopy: Record<Kind, string> = {
 
       {film && (
         <button class="hero-sound" id="hero-sound" type="button" aria-pressed="false">
-          <span aria-hidden="true">♪</span>
+          <span id="hero-sound-icon" aria-hidden="true">♪</span>
           <span id="hero-sound-label">声音</span>
         </button>
       )}
@@ -196,6 +195,23 @@ const channelCopy: Record<Kind, string> = {
     /* ---------- hero film ---------- */
     const heroVideo = document.getElementById('hero-video') as HTMLVideoElement | null;
     const soundBtn = document.getElementById('hero-sound') as HTMLButtonElement | null;
+    const soundIcon = document.getElementById('hero-sound-icon');
+    const soundLabel = document.getElementById('hero-sound-label');
+
+    const syncSoundButton = () => {
+      if (!heroVideo || !soundBtn) return;
+      if (heroVideo.ended) {
+        soundBtn.classList.add('is-ended');
+        soundBtn.setAttribute('aria-pressed', 'false');
+        if (soundIcon) soundIcon.textContent = '↻';
+        if (soundLabel) soundLabel.textContent = '重播';
+        return;
+      }
+      soundBtn.classList.remove('is-ended');
+      soundBtn.setAttribute('aria-pressed', String(!heroVideo.muted));
+      if (soundIcon) soundIcon.textContent = '♪';
+      if (soundLabel) soundLabel.textContent = heroVideo.muted ? '声音' : '静音';
+    };
 
     if (heroVideo) {
       if (reduce) {
@@ -204,20 +220,34 @@ const channelCopy: Record<Kind, string> = {
         heroVideo.play().catch(() => {});
         new IntersectionObserver(
           ([entry]) => {
-            if (entry.isIntersecting) heroVideo.play().catch(() => {});
-            else heroVideo.pause();
+            // 播完就停在最后一帧，不再自动重播
+            if (entry.isIntersecting) {
+              if (!heroVideo.ended) heroVideo.play().catch(() => {});
+            } else {
+              heroVideo.pause();
+            }
           },
           { threshold: 0.04 },
         ).observe(heroVideo);
       }
 
+      heroVideo.addEventListener('ended', syncSoundButton);
+      heroVideo.addEventListener('play', syncSoundButton);
+      heroVideo.addEventListener('volumechange', syncSoundButton);
+
       soundBtn?.addEventListener('click', () => {
+        if (heroVideo.ended) {
+          heroVideo.currentTime = 0;
+          heroVideo.muted = false;
+          heroVideo.play().catch(() => {});
+          syncSoundButton();
+          return;
+        }
         heroVideo.muted = !heroVideo.muted;
-        const muted = heroVideo.muted;
-        soundBtn.setAttribute('aria-pressed', String(!muted));
-        const label = document.getElementById('hero-sound-label');
-        if (label) label.textContent = muted ? '声音' : '静音';
+        syncSoundButton();
       });
+
+      syncSoundButton();
     }
 
     /* ---------- hero aurora ---------- */

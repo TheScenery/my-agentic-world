@@ -538,6 +538,11 @@ ul {
   color: var(--acid);
 }
 
+.hero-sound.is-ended {
+  border-color: rgba(216, 255, 79, 0.45);
+  color: var(--acid);
+}
+
 .hero-copy {
   display: flex;
   flex-direction: column;

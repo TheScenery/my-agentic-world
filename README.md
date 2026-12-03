@@ -4,7 +4,7 @@
 
 没有后台，没有数据库，没有 CMS。一件作品就是一个文件夹，丢进 `public/works/` 就会被自动收录、归档、排版。
 
-首页首屏是门户同名先导片《AGENTIC WORLD》——由 `happyhorse-1.1-t2v` 生成，自动静音循环播放，可点右上角开声音。
+首页首屏是门户同名先导片《AGENTIC WORLD》——由 `happyhorse-1.1-t2v` 生成。自动静音播放一次，停在最后挥手画面；右上角可开声音，停住后变成「重播」。
 
 ## 快速开始
 
@@ -78,7 +78,7 @@ public/works/
 | `model` | | 使用的模型，例如 `Seedream 4.0`、`Bailian · Video Generate` |
 | `tool` | | 生成工具 / 命令，例如 `bl video generate`、`FFmpeg` |
 | `params` | | 自定义参数对象，键值对会原样展示，例如 `{ "分辨率": "1920×1080" }` |
-| `featured` | | 视频设为 `true` 会成为首页首屏影片（自动静音循环 + 声音开关） |
+| `featured` | | 视频设为 `true` 会成为首页首屏影片（静音播一次、停在最后一帧 + 声音/重播） |
 
 按类型追加：
 

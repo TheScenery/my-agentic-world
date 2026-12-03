@@ -44,7 +44,8 @@ npm run add:video -- <文件> <slug> "标题" [--prompt "..."] [--tags a,b]
 
 首页首屏会取第一条 `featured: true` 的视频作为背景影片：
 
-- 必须静音自动播放、循环、`playsinline`
+- 必须静音自动播放、`playsinline`；**播一次后停在最后一帧**，不循环
+- 结束后按钮变成「↻ 重播」，点击从头带声音重播
 - 尊重 `prefers-reduced-motion`（不自动播放，停在 poster）
 - 右上角声音开关切换 `video.muted`
 - 页面滚出视口时暂停，回来再播
