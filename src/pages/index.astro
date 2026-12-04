@@ -172,7 +172,7 @@ const channelCopy: Record<Kind, string> = {
           <a
             class="work-card"
             href={w.url}
-            style={`animation-delay:${Math.min(i * 50, 400)}ms`}
+            style={`${w.aspect ? `--ar:${w.aspect};` : ''}animation-delay:${Math.min(i * 50, 400)}ms`}
           >
             <span class="frame">
               {w.cover ? <img src={w.cover} alt={w.coverAlt} loading={i < 4 ? 'eager' : 'lazy'} decoding="async" /> : null}

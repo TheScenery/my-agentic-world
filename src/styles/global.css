@@ -893,6 +893,7 @@ ul {
 /* ---------- rail (horizontal) ---------- */
 .rail {
   display: flex;
+  align-items: flex-end;
   gap: 16px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -918,7 +919,7 @@ ul {
 }
 
 .rail .frame {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: var(--ar, 4 / 3);
 }
 
 .rail-hint {
@@ -1052,26 +1053,33 @@ ul {
 }
 
 /* ---------- cards ---------- */
+/* 多列瀑布流：每张卡片保留自己的宽高比（竖版海报不会被裁切） */
 .masonry {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px 18px;
+  columns: 3;
+  column-gap: 18px;
   padding-bottom: clamp(70px, 10vh, 130px);
 }
 
+.masonry > .work-card {
+  margin-bottom: 24px;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+}
+
+/* --ar 由图片真实尺寸换算而来，缺省时退回 4:3 */
 .masonry .frame {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: var(--ar, 4 / 3);
 }
 
 @media (max-width: 1080px) {
   .masonry {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    columns: 2;
   }
 }
 
 @media (max-width: 640px) {
   .masonry {
-    grid-template-columns: 1fr;
+    columns: 1;
   }
 }
 

@@ -39,7 +39,7 @@ const tags = stats.tags.filter(([tag]) => works.some((w) => w.tags.includes(tag)
             href={work.url}
             data-tags={work.tags.join('|')}
             aria-label={`查看 ${work.title} 的详情`}
-            style={`animation-delay:${Math.min(i * 45, 300)}ms`}
+            style={`${work.aspect ? `--ar:${work.aspect};` : ''}animation-delay:${Math.min(i * 45, 300)}ms`}
           >
             <span class="frame">
               {work.cover && (

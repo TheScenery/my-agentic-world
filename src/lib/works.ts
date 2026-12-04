@@ -25,6 +25,8 @@ interface WorkBase {
   model: string | null;
   tool: string | null;
   params: Record<string, string | number> | null;
+  /** 封面图宽高比（宽 / 高），读不到时为 null */
+  aspect: number | null;
   dirUrl: string;
   url: string;
 }
@@ -154,6 +156,70 @@ function dirs(kind: Kind) {
     .sort();
 }
 
+/** 从图片文件头读出像素尺寸，用来自适应卡片比例（不依赖任何第三方库） */
+function imageSize(p: string): { width: number; height: number } | null {
+  let buf: Buffer;
+  try {
+    buf = fs.readFileSync(p);
+  } catch {
+    return null;
+  }
+  const ext = path.extname(p).toLowerCase();
+  try {
+    if (ext === '.png' && buf.length > 24) {
+      return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+    }
+    if (ext === '.gif' && buf.length > 10) {
+      return { width: buf.readUInt16LE(6), height: buf.readUInt16LE(8) };
+    }
+    if (ext === '.webp' && buf.length > 30) {
+      const chunk = buf.toString('ascii', 12, 16);
+      if (chunk === 'VP8X') return { width: 1 + buf.readUIntLE(24, 3), height: 1 + buf.readUIntLE(27, 3) };
+      if (chunk === 'VP8 ') return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+      if (chunk === 'VP8L') {
+        const bits = buf.readUInt32LE(21);
+        return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+      }
+    }
+    if (ext === '.jpg' || ext === '.jpeg') {
+      let i = 2;
+      while (i + 9 < buf.length) {
+        if (buf[i] !== 0xff) {
+          i += 1;
+          continue;
+        }
+        const marker = buf[i + 1];
+        const len = buf.readUInt16BE(i + 2);
+        if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+          return { width: buf.readUInt16BE(i + 7), height: buf.readUInt16BE(i + 5) };
+        }
+        i += 2 + len;
+      }
+    }
+    if (ext === '.svg') {
+      const text = buf.toString('utf8', 0, 4096);
+      const w = /<svg[^>]*\swidth="([\d.]+)/i.exec(text);
+      const h = /<svg[^>]*\sheight="([\d.]+)/i.exec(text);
+      if (w && h) return { width: Number(w[1]), height: Number(h[1]) };
+      const vb = /viewBox="([^"]+)"/i.exec(text);
+      if (vb) {
+        const parts = vb[1].trim().split(/[\s,]+/).map(Number);
+        if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) return { width: parts[2], height: parts[3] };
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function aspectOf(p: string | null) {
+  if (!p) return null;
+  const size = imageSize(p);
+  if (!size || !size.width || !size.height) return null;
+  return Math.round((size.width / size.height) * 1000) / 1000;
+}
+
 function baseWork(
   kind: Kind,
   slug: string,
@@ -182,6 +248,7 @@ function baseWork(
     model: optString(meta, 'model'),
     tool: optString(meta, 'tool'),
     params: parseParams(meta, file),
+    aspect: aspectOf(coverName ? path.join(dir, coverName) : null),
     dirUrl: `${BASE}works/${kind}/${encodeURIComponent(slug)}/`,
     url: `${BASE}${kind}/${encodeURIComponent(slug)}/`,
   };
@@ -201,9 +268,11 @@ function loadImages(slug: string, dir: string, meta: Record<string, unknown>, fi
     files = all.filter((f) => IMAGE_EXT.has(path.extname(f).toLowerCase()));
   }
   if (!files.length) fail(file, '没有找到图片文件（jpg / png / webp / avif / gif / svg）');
+  const coverFile = coverName ?? files[0];
   return {
     ...base,
-    cover: assetUrl('images', slug, coverName ?? files[0]),
+    cover: assetUrl('images', slug, coverFile),
+    aspect: aspectOf(path.join(dir, coverFile)),
     files: files.map((f) => assetUrl('images', slug, f)),
   };
 }
@@ -226,6 +295,7 @@ function loadVideos(slug: string, dir: string, meta: Record<string, unknown>, fi
     video: assetUrl('videos', slug, videoName),
     poster: posterName ? assetUrl('videos', slug, posterName) : base.cover,
     cover: posterName ? assetUrl('videos', slug, posterName) : base.cover,
+    aspect: posterName ? aspectOf(path.join(dir, posterName)) : base.aspect,
     duration: optString(meta, 'duration'),
   };
 }
