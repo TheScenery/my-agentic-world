@@ -192,11 +192,11 @@
   const startBtn = $('startBtn'), hintEl = $('ovHint');
   const soundBtn = $('soundBtn'), pauseBtn = $('pauseBtn');
 
-  const COLS = 21, ROWS = 21;
+  let COLS = 21, ROWS = 21;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const coarse = matchMedia('(pointer: coarse)').matches;
 
-  let W = 0, H = 0, dpr = 1, cell = 24, board = 504, bx = 0, by = 0;
+  let W = 0, H = 0, dpr = 1, cell = 24, boardW = 504, boardH = 504, bx = 0, by = 0;
 
   let state = 'idle';            // idle | countdown | playing | paused | dying | over
   let snake = [], prevSnake = [], dir = { x: 1, y: 0 }, queue = [];
@@ -211,6 +211,16 @@
   let muted = false;
   try { muted = localStorage.getItem('glow-snake-muted') === '1'; } catch { muted = false; }
 
+  function chooseGrid(w, h) {
+    const ar = Math.max(0.3, Math.min(3.4, w / h));
+    const target = 440;
+    let cols = Math.round(Math.sqrt(target * ar));
+    let rows = Math.round(target / Math.max(1, cols));
+    cols = Math.max(12, Math.min(40, cols));
+    rows = Math.max(12, Math.min(34, rows));
+    return { cols, rows };
+  }
+
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth;
@@ -224,10 +234,21 @@
     const side = coarse ? 20 : 34;
     const availW = Math.max(120, W - side * 2);
     const availH = Math.max(120, H - top - bottom);
-    cell = Math.max(8, Math.floor(Math.min(availW, availH) / COLS));
-    board = cell * COLS;
-    bx = Math.round((W - board) / 2);
-    by = Math.round(top + Math.max(0, (availH - board) / 2));
+
+    if (state === 'idle' || state === 'over') {
+      const next = chooseGrid(availW, availH);
+      if (next.cols !== COLS || next.rows !== ROWS) {
+        COLS = next.cols;
+        ROWS = next.rows;
+        if (state === 'idle') reset();
+      }
+    }
+
+    cell = Math.max(6, Math.floor(Math.min(availW / COLS, availH / ROWS)));
+    boardW = cell * COLS;
+    boardH = cell * ROWS;
+    bx = Math.round((W - boardW) / 2);
+    by = Math.round(top + Math.max(0, (availH - boardH) / 2));
   }
   window.addEventListener('resize', resize);
 
@@ -303,17 +324,18 @@
 
   /* ---------- game setup ---------- */
   function reset() {
+    const sy = Math.floor(ROWS / 2);
+    const sx = Math.floor(COLS / 2);
     snake = [
-      { x: 8, y: 10 },
-      { x: 7, y: 10 },
-      { x: 6, y: 10 },
-      { x: 5, y: 10 },
+      { x: sx, y: sy },
+      { x: sx - 1, y: sy },
+      { x: sx - 2, y: sy },
+      { x: sx - 3, y: sy },
     ];
     prevSnake = snake.map((s) => ({ ...s }));
     dir = { x: 1, y: 0 };
     queue = [];
-    food = { x: 12 + Math.floor(Math.random() * 7), y: 3 + Math.floor(Math.random() * 15) };
-    foodAge = 0;
+    placeFood();
     score = 0;
     orbs = 0;
     stepTime = 152;
@@ -331,6 +353,7 @@
 
   function placeFood() {
     const occupied = new Set(snake.map((s) => s.x + ',' + s.y));
+    const head = snake[0];
     const free = [];
     for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < COLS; x++) {
@@ -338,7 +361,9 @@
       }
     }
     if (!free.length) return;
-    food = free[Math.floor(Math.random() * free.length)];
+    const far = free.filter((c) => Math.abs(c.x - head.x) + Math.abs(c.y - head.y) > 3);
+    const pool = far.length ? far : free;
+    food = pool[Math.floor(Math.random() * pool.length)];
     foodAge = 0;
   }
 
@@ -511,25 +536,25 @@
   }
 
   function drawBoard() {
+    const r = Math.min(26, cell * 3);
     ctx.save();
-    roundRect(bx, by, board, board, Math.min(26, cell * 3));
+    roundRect(bx, by, boardW, boardH, r);
     ctx.fillStyle = 'rgba(255,255,255,.016)';
     ctx.fill();
     ctx.clip();
 
-    const r = Math.min(26, cell * 3);
     ctx.strokeStyle = 'rgba(255,255,255,.032)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let i = 1; i < COLS; i++) {
       const x = bx + i * cell;
       ctx.moveTo(x, by + 2);
-      ctx.lineTo(x, by + board - 2);
+      ctx.lineTo(x, by + boardH - 2);
     }
     for (let i = 1; i < ROWS; i++) {
       const y = by + i * cell;
       ctx.moveTo(bx + 2, y);
-      ctx.lineTo(bx + board - 2, y);
+      ctx.lineTo(bx + boardW - 2, y);
     }
     ctx.stroke();
 
@@ -539,40 +564,42 @@
     for (let i = 7; i < COLS; i += 7) {
       const x = bx + i * cell;
       ctx.moveTo(x, by + 2);
-      ctx.lineTo(x, by + board - 2);
+      ctx.lineTo(x, by + boardH - 2);
+    }
+    for (let i = 7; i < ROWS; i += 7) {
       const y = by + i * cell;
       ctx.moveTo(bx + 2, y);
-      ctx.lineTo(bx + board - 2, y);
+      ctx.lineTo(bx + boardW - 2, y);
     }
     ctx.stroke();
 
-    // 边框内的一点环境光
-    const glow = ctx.createRadialGradient(bx + board * 0.25, by + board * 0.2, 0, bx + board * 0.25, by + board * 0.2, board * 0.8);
+    // 棋盘内的一点环境光
+    const gx = bx + boardW * 0.25;
+    const gy = by + boardH * 0.2;
+    const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.min(boardW, boardH) * 0.8);
     glow.addColorStop(0, 'rgba(124,245,200,.045)');
     glow.addColorStop(1, 'rgba(124,245,200,0)');
     ctx.fillStyle = glow;
-    ctx.fillRect(bx, by, board, board);
+    ctx.fillRect(bx, by, boardW, boardH);
     ctx.restore();
 
     ctx.save();
-    roundRect(bx + 0.5, by + 0.5, board - 1, board - 1, r);
+    roundRect(bx + 0.5, by + 0.5, boardW - 1, boardH - 1, r);
     ctx.strokeStyle = 'rgba(255,255,255,.075)';
     ctx.lineWidth = 1;
     ctx.stroke();
 
     // 四角刻度
     const L = Math.min(cell * 0.9, 20);
+    const right = bx + boardW - 1;
+    const bottom = by + boardH - 1;
     ctx.strokeStyle = 'rgba(216,255,79,.5)';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(bx + 1, by + r + L); ctx.lineTo(bx + 1, by + r); ctx.arcTo(bx + 1, by + 1, bx + r + 1, by + 1, r);
-    ctx.lineTo(bx + r + L, by + 1);
-    ctx.moveTo(bx + board - 1, by + r + L); ctx.lineTo(bx + board - 1, by + r); ctx.arcTo(bx + board - 1, by + 1, bx + board - r - 1, by + 1, r);
-    ctx.lineTo(bx + board - r - L, by + 1);
-    ctx.moveTo(bx + 1, by + board - r - L); ctx.lineTo(bx + 1, by + board - r); ctx.arcTo(bx + 1, by + board - 1, bx + r + 1, by + board - 1, r);
-    ctx.lineTo(bx + r + L, by + board - 1);
-    ctx.moveTo(bx + board - 1, by + board - r - L); ctx.lineTo(bx + board - 1, by + board - r); ctx.arcTo(bx + board - 1, by + board - 1, bx + board - r - 1, by + board - 1, r);
-    ctx.lineTo(bx + board - r - L, by + board - 1);
+    ctx.moveTo(bx + 1, by + r + L); ctx.lineTo(bx + 1, by + r); ctx.arcTo(bx + 1, by + 1, bx + r + 1, by + 1, r); ctx.lineTo(bx + r + L, by + 1);
+    ctx.moveTo(right, by + r + L); ctx.lineTo(right, by + r); ctx.arcTo(right, by + 1, right - r - 1, by + 1, r); ctx.lineTo(right - r - L, by + 1);
+    ctx.moveTo(bx + 1, bottom - r - L); ctx.lineTo(bx + 1, bottom - r); ctx.arcTo(bx + 1, bottom, bx + r + 1, bottom, r); ctx.lineTo(bx + r + L, bottom);
+    ctx.moveTo(right, bottom - r - L); ctx.lineTo(right, bottom - r); ctx.arcTo(right, bottom, right - r - 1, bottom, r); ctx.lineTo(right - r - L, bottom);
     ctx.stroke();
     ctx.restore();
   }
@@ -721,19 +748,23 @@
       const n = Math.max(1, Math.ceil(countdown));
       const frac = countdown - Math.floor(countdown);
       const scale = reduced ? 1 : 1 + (1 - frac) * 0.08;
+      const minSide = Math.min(boardW, boardH);
+      const ccx = bx + boardW / 2;
+      const ccy = by + boardH / 2;
       ctx.globalAlpha = 0.9;
       ctx.fillStyle = 'rgba(216,255,79,.92)';
-      ctx.font = `300 ${Math.round(Math.min(board * 0.3, 150) * scale)}px ui-monospace, Menlo, monospace`;
-      ctx.fillText(String(n), W / 2, by + board / 2);
+      ctx.font = `300 ${Math.round(Math.min(minSide * 0.3, 150) * scale)}px ui-monospace, Menlo, monospace`;
+      ctx.fillText(String(n), ccx, ccy);
       ctx.globalAlpha = 0.55;
       ctx.fillStyle = '#93939b';
       ctx.font = `400 ${Math.max(8, cell * 0.36)}px ui-monospace, Menlo, monospace`;
-      ctx.fillText('G E T   R E A D Y', W / 2, by + board / 2 - Math.min(board * 0.18, 80));
+      ctx.fillText('G E T   R E A D Y', ccx, ccy - Math.min(minSide * 0.18, 80));
     } else if (goT > 0) {
+      const minSide = Math.min(boardW, boardH);
       ctx.globalAlpha = clamp(goT / 0.45, 0, 1) * 0.9;
       ctx.fillStyle = 'rgba(216,255,79,.95)';
-      ctx.font = `300 ${Math.round(Math.min(board * 0.22, 110))}px ui-monospace, Menlo, monospace`;
-      ctx.fillText('GO', W / 2, by + board / 2);
+      ctx.font = `300 ${Math.round(Math.min(minSide * 0.22, 110))}px ui-monospace, Menlo, monospace`;
+      ctx.fillText('GO', bx + boardW / 2, by + boardH / 2);
     }
     ctx.restore();
   }
@@ -759,7 +790,7 @@
     if (state === 'dying') {
       const a = Math.max(0, 1 - dyingT / 0.75);
       ctx.fillStyle = `rgba(255,110,90,${0.16 * a})`;
-      roundRect(bx, by, board, board, Math.min(26, cell * 3));
+      roundRect(bx, by, boardW, boardH, Math.min(26, cell * 3));
       ctx.fill();
     }
 
