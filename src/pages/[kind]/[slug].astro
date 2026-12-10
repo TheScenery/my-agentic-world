@@ -34,8 +34,10 @@ if (work.kind === 'images') {
   specs.push(['媒介 / Medium', `图像组 · ${work.files.length} 张`]);
 } else if (work.kind === 'videos') {
   specs.push(['媒介 / Medium', work.duration ? `视频 · ${work.duration}` : '视频']);
-} else {
+} else if (work.kind === 'games') {
   specs.push(['媒介 / Medium', '可玩小游戏 · HTML5']);
+} else {
+  specs.push(['媒介 / Medium', '网页工具 · HTML + JS']);
 }
 for (const [key, value] of Object.entries(work.params ?? {})) specs.push([key, String(value)]);
 
@@ -45,7 +47,9 @@ const outputLabel =
     ? `图像 × ${work.files.length}`
     : work.kind === 'videos'
       ? `视频${work.duration ? ` · ${work.duration}` : ''}`
-      : '小游戏';
+      : work.kind === 'games'
+        ? '小游戏'
+        : '网页工具';
 
 const pageDescription =
   work.description ||
@@ -117,18 +121,22 @@ const pageDescription =
           </div>
         )}
 
-        {work.kind === 'games' && (
-          <div class="detail-game">
+        {(work.kind === 'games' || work.kind === 'tools') && (
+          <div class:list={['detail-game', { 'is-tool': work.kind === 'tools' }]}>
             <iframe
-              src={work.entry}
+              src={work.kind === 'tools' ? `${work.entry}?embed=1` : work.entry}
               title={work.title}
               loading="lazy"
-              allow="fullscreen; autoplay; gamepad"
+              allow="fullscreen; autoplay; gamepad; clipboard-write"
               allowfullscreen
             ></iframe>
             <div class="detail-media-foot">
-              <span class="mono">HTML5 · 可在页面内直接游玩</span>
-              <a class="mono" href={work.playUrl}>全屏游玩 ↗</a>
+              <span class="mono">
+                {work.kind === 'games' ? 'HTML5 · 可在页面内直接游玩' : 'Web tool · 直接在浏览器里使用'}
+              </span>
+              <a class="mono" href={work.kind === 'games' ? work.playUrl : work.runUrl}>
+                {work.kind === 'games' ? '全屏游玩 ↗' : '全屏使用 ↗'}
+              </a>
             </div>
           </div>
         )}

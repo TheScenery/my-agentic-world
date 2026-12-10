@@ -1367,6 +1367,24 @@ ul {
   color: rgba(255, 255, 255, 0.55);
 }
 
+/* tool cards */
+.tool-card .frame {
+  aspect-ratio: 16 / 10;
+}
+
+.tool-card .launch {
+  background: var(--mint);
+  color: #04110b;
+}
+
+.tool-card:hover .launch {
+  box-shadow: 0 12px 34px rgba(124, 245, 200, 0.28);
+}
+
+.tool-card .frame .stamp {
+  color: rgba(124, 245, 200, 0.7);
+}
+
 /* ---------- lightbox ---------- */
 dialog.lightbox {
   width: min(1200px, calc(100vw - 36px));
@@ -2131,6 +2149,12 @@ dialog.shot-dialog::backdrop {
   .detail-game iframe {
     aspect-ratio: 4 / 3;
   }
+
+  .detail-game.is-tool iframe {
+    aspect-ratio: auto;
+    height: 72vh;
+    height: 72svh;
+  }
 }
 
 /* ---------- play page ---------- */
@@ -2373,6 +2397,11 @@ dialog.shot-dialog::backdrop {
 
   .header-inner {
     height: 52px;
+    gap: 10px;
+  }
+
+  .nav {
+    flex: none;
   }
 
   .brand {

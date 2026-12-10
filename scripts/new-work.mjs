@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const KIND_MAP = { image: 'images', video: 'videos', game: 'games' };
+const KIND_MAP = { image: 'images', video: 'videos', game: 'games', tool: 'tools' };
 const [rawKind, slug, ...titleParts] = process.argv.slice(2);
 const kind = KIND_MAP[rawKind];
 
@@ -11,7 +11,7 @@ if (!kind || !slug || titleParts.length === 0) {
   console.log(`
 用法: npm run new <类型> <slug> "标题"
 
-  类型   image | video | game
+  类型   image | video | game | tool
   slug   小写字母、数字和短横线，会成为 URL，例如 tidal-memory
   标题   作品名，可以带空格
 
@@ -19,6 +19,7 @@ if (!kind || !slug || titleParts.length === 0) {
   npm run new image tidal-memory "潮汐记忆"
   npm run new video acid-drift "酸色漂移"
   npm run new game lumen "光契 LUMEN"
+  npm run new tool prompt-bench "提示词拼装台"
 `);
   process.exit(1);
 }
@@ -45,11 +46,11 @@ const meta = {
   date: new Date().toISOString().slice(0, 10),
   tags: [],
 };
-if (kind === 'games') meta.entry = 'index.html';
+if (kind === 'games' || kind === 'tools') meta.entry = 'index.html';
 
 fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2) + '\n');
 
-if (kind === 'games' && !fs.existsSync(path.join(dir, 'index.html'))) {
+if ((kind === 'games' || kind === 'tools') && !fs.existsSync(path.join(dir, 'index.html'))) {
   fs.writeFileSync(
     path.join(dir, 'index.html'),
     `<!doctype html>
@@ -64,7 +65,7 @@ if (kind === 'games' && !fs.existsSync(path.join(dir, 'index.html'))) {
 </style>
 </head>
 <body>
-  <p>${title}</p>
+  <p>${kind === 'tools' ? 'TOOL' : 'GAME'} · ${title}</p>
 </body>
 </html>
 `,
@@ -75,6 +76,7 @@ const hints = {
   images: '把图片放进这个文件夹（jpg / png / webp / avif / svg），第一张会自动成为封面。',
   videos: '放入一个 mp4 / webm 视频，以及一张同名封面图（如 poster.jpg）。',
   games: '编辑 index.html 写你的游戏；入口文件在 meta.json 的 entry 里配置。',
+  tools: '编辑 index.html 写你的工具；入口文件在 meta.json 的 entry 里配置。',
 };
 
 console.log(`

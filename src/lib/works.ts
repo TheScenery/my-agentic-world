@@ -1,14 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export type Kind = 'images' | 'videos' | 'games';
+export type Kind = 'images' | 'videos' | 'games' | 'tools';
 
-export const KIND_ORDER: Kind[] = ['images', 'videos', 'games'];
+export const KIND_ORDER: Kind[] = ['images', 'videos', 'games', 'tools'];
 
 export const KIND_META: Record<Kind, { index: string; label: string; en: string; blurb: string }> = {
   images: { index: '01', label: '影像', en: 'IMAGES', blurb: '模型生成的图像与视觉实验，按时间归档。' },
   videos: { index: '02', label: '动态', en: 'MOTION', blurb: '短片、循环影像与生成式动画。' },
   games: { index: '03', label: '游乐', en: 'PLAYGROUND', blurb: '可以直接上手玩的小游戏，全部由模型编写。' },
+  tools: { index: '04', label: '工具', en: 'TOOLBOX', blurb: '直接在浏览器里用的小工具，打开即用，不用安装。' },
 };
 
 interface WorkBase {
@@ -49,7 +50,13 @@ export interface GameWork extends WorkBase {
   playUrl: string;
 }
 
-export type Work = ImageWork | VideoWork | GameWork;
+export interface ToolWork extends WorkBase {
+  kind: 'tools';
+  entry: string;
+  runUrl: string;
+}
+
+export type Work = ImageWork | VideoWork | GameWork | ToolWork;
 
 const IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif', '.gif', '.svg']);
 const VIDEO_EXT = new Set(['.mp4', '.webm', '.m4v', '.mov']);
@@ -311,6 +318,17 @@ function loadGames(slug: string, dir: string, meta: Record<string, unknown>, fil
   };
 }
 
+function loadTools(slug: string, dir: string, meta: Record<string, unknown>, file: string): ToolWork {
+  const { base } = baseWork('tools', slug, dir, meta, file);
+  const entry = optString(meta, 'entry') ?? 'index.html';
+  requireAsset(dir, entry, file, `"entry"`);
+  return {
+    ...base,
+    entry: assetUrl('tools', slug, entry),
+    runUrl: `${BASE}tools/${encodeURIComponent(slug)}/run/`,
+  };
+}
+
 function loadOne(kind: Kind, slug: string): Work | null {
   const dir = path.join(WORKS_DIR, kind, slug);
   if (!fs.existsSync(dir)) return null;
@@ -327,6 +345,8 @@ function loadOne(kind: Kind, slug: string): Work | null {
       return loadVideos(slug, dir, meta, file);
     case 'games':
       return loadGames(slug, dir, meta, file);
+    case 'tools':
+      return loadTools(slug, dir, meta, file);
   }
 }
 

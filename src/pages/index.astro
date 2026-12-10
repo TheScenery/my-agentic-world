@@ -22,6 +22,7 @@ const channelCopy: Record<Kind, string> = {
   images: '用模型把想法变成画面。每一组都保留了生成时的 prompt，点开就能回到当时的创作现场。',
   videos: '让画面动起来。短片、循环影像与生成动画，悬停预览、点开即播。',
   games: '模型写成的小游戏，直接在浏览器里玩，不用下载、不用登录。',
+  tools: '我平时顺手做的小工具：打开就能用，数据留在本地，也不用注册。',
 };
 
 ---
@@ -66,7 +67,7 @@ const channelCopy: Record<Kind, string> = {
         <div class="hero-foot">
           <div class="hero-copy">
             <p class="hero-lede">
-              这里是我和模型一起搭出来的一个小世界——<strong>影像、动态，以及可以直接上手玩的小游戏</strong>。
+              这里是我和模型一起搭出来的一个小世界——<strong>影像、动态、可以直接上手玩的小游戏，还有打开就能用的小工具</strong>。
               没有后台，没有 CMS，只有一个一个文件夹。
             </p>
             {film && (
@@ -81,7 +82,7 @@ const channelCopy: Record<Kind, string> = {
               <span class="lbl">件作品 / Works</span>
             </div>
             <div class="stat">
-              <span class="num" data-count="3" data-pad="2">03</span>
+              <span class="num" data-count={KIND_ORDER.length} data-pad="2">{String(KIND_ORDER.length).padStart(2, '0')}</span>
               <span class="lbl">个频道 / Channels</span>
             </div>
             <div class="stat">
@@ -112,10 +113,10 @@ const channelCopy: Record<Kind, string> = {
 
     <section class="wrap section">
       <div class="section-head" data-reveal>
-        <span class="kicker">Channels — 03</span>
-        <h2 class="display gradient-text">三种造物，<br />一个世界。</h2>
+        <span class="kicker">Channels — {String(KIND_ORDER.length).padStart(2, '0')}</span>
+        <h2 class="display gradient-text">四种造物，<br />一个世界。</h2>
         <p class="section-note">
-          一个文件夹就是一件作品。把生成结果丢进来，站点自己收录、归档、排好版。
+          一个文件夹就是一件作品。图片、视频、游戏、工具，丢进来就自动收录、归档、排好版。
         </p>
       </div>
 

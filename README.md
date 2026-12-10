@@ -1,6 +1,6 @@
 # MY AGENTIC WORLD
 
-一个个人的 agentic portal，用来展示我和模型一起造出来的东西：**影像 / 动态 / 小游戏**。
+一个个人的 agentic portal，用来展示我和模型一起造出来的东西：**影像 / 动态 / 小游戏 / 小工具**。
 
 没有后台，没有数据库，没有 CMS。一件作品就是一个文件夹，丢进 `public/works/` 就会被自动收录、归档、排版。
 
@@ -22,6 +22,12 @@ npm run new image tidal-memory "潮汐记忆"
 
 然后按提示把素材放进对应文件夹，编辑 `meta.json` 即可。
 
+也可以直接开一个新工具：
+
+```bash
+npm run new tool json-lens "JSON 放大镜"
+```
+
 如果已经有一段现成的视频，一条命令就能收录（自动重封装、抽封面、读时长）：
 
 ```bash
@@ -41,9 +47,13 @@ public/works/
 │   ├── meta.json
 │   ├── clip.mp4
 │   └── poster.jpg
-└── games/<slug>/
+├── games/<slug>/
+│   ├── meta.json
+│   ├── index.html                # 游戏入口
+│   └── cover.svg
+└── tools/<slug>/
     ├── meta.json
-    ├── index.html                # 游戏入口
+    ├── index.html                # 工具入口（纯前端，独立运行）
     └── cover.svg
 ```
 
@@ -52,12 +62,23 @@ public/works/
 - 影像：`/images/<slug>/`
 - 动态：`/videos/<slug>/`
 - 小游戏：`/games/<slug>/`（全屏游玩在 `/play/<slug>/`）
+- 小工具：`/tools/<slug>/`（全屏使用在 `/tools/<slug>/run/`）
+
+### 写一个小工具
+
+工具和游戏一样，是 `public/works/tools/<slug>/` 里的一个独立页面：
+
+- 入口默认是 `index.html`，纯 HTML / CSS / 原生 JS，不需要打包步骤
+- 不依赖后端；需要保存状态就用 `localStorage`
+- 不加载网络字体或必须联网的脚本，保证打开即用
+- 详情页会内嵌这个页面，同时在 `/tools/<slug>/run/` 提供全屏运行
+- 放一张 `cover.svg` / `cover.jpg` 作为卡片封面
 
 ### 作品详情页
 
 每件作品都会自动生成一个详情页，用来交代它的出处：
 
-- 大图 / 播放器 / 内嵌可玩游戏
+- 大图 / 播放器 / 内嵌可玩游戏或可用的网页工具
 - **模型 Model**、**工具 Tool**（例如 `bl video generate`）
 - 自定义生成参数（`params`：分辨率、帧率、时长、镜头……）
 - **Prompt**，支持一键复制
@@ -84,7 +105,7 @@ public/works/
 
 - **影像**：`files`（可选，指定顺序；默认文件夹内全部图片）
 - **动态**：`video`、`poster`、`duration`（如 `"0:10"`）
-- **小游戏**：`entry`（默认 `index.html`）
+- **小游戏 / 小工具**：`entry`（默认 `index.html`）
 
 示例：
 
@@ -125,7 +146,7 @@ npx vercel
 
 ## 关于示例内容
 
-`public/works/` 里早期的 11 件示例作品是**程序生成的占位素材**（现在站点共 13 件）：
+`public/works/` 里早期的示例作品是**程序生成的占位素材**：
 
 - 图片：`node scripts/make-demo-art.mjs`（SVG 生成艺术 + ffmpeg 分形）
 - 视频：`bash scripts/make-demo-video.sh`（ffmpeg 滤镜）
@@ -136,6 +157,7 @@ npx vercel
 
 - [Astro](https://astro.build) 静态站点，零客户端框架
 - 原生 CSS / 少量原生 JS（灯箱、视频预览、拖拽横向浏览、Aurora 首屏）
+- 工具分区：每个工具是一个独立的纯前端 `index.html`，无构建、无后端、可直接在 iframe 或新标签页运行
 - 文件即内容，构建时扫描 `public/works/**/meta.json`
 - 部署：Vercel（静态输出，无需服务端）
 

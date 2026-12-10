@@ -1,14 +1,14 @@
 # AGENTS.md — 给未来的智能体
 
-这个仓库是一个个人 agentic portal：展示 AI 生成的影像、动态和小游戏。
+这个仓库是一个个人 agentic portal：展示 AI 生成的影像、动态、小游戏，以及可以直接在浏览器里用的小工具。
 **最重要的约定：内容即文件夹。** 不要引入 CMS、数据库或后台。
 
 ## 结构
 
 ```
-public/works/<images|videos|games>/<slug>/
+public/works/<images|videos|games|tools>/<slug>/
   meta.json          # 唯一的内容元数据
-  ...assets          # 图片 / 视频 / 游戏文件
+  ...assets          # 图片 / 视频 / 游戏 / 工具文件
 src/lib/works.ts      # 内容扫描 + 校验 + 排序 + 统计
 src/pages/            # 频道页 + [kind]/[slug] 详情页 + play/[slug] + works.json
 src/styles/global.css # 设计系统（唯一的样式文件）
@@ -22,7 +22,7 @@ scripts/make-demo-*   # 示例素材生成（可删除）
 优先使用脚手架：
 
 ```bash
-npm run new <image|video|game> <slug> "标题"
+npm run new <image|video|game|tool> <slug> "标题"
 ```
 
 已经有一段本地视频时，用一键收录（复制、faststart 重封装、抽中间帧、读时长、写 meta）：
@@ -35,8 +35,9 @@ npm run add:video -- <文件> <slug> "标题" [--prompt "..."] [--tags a,b]
 
 ## 详情页
 
-每件作品自动生成 `/images/<slug>/`、`/videos/<slug>/`、`/games/<slug>/` 详情页，
+每件作品自动生成 `/images/<slug>/`、`/videos/<slug>/`、`/games/<slug>/`、`/tools/<slug>/` 详情页，
 展示媒体、模型 / 工具 / params / prompt（可复制）、同频道推荐和上下件导航。
+游戏全屏在 `/play/<slug>/`，工具全屏在 `/tools/<slug>/run/`。
 
 **卡片必须链接到 `work.url`**，不要再用弹窗作为主要浏览路径；`.url` 由 `src/lib/works.ts` 统一生成。
 
@@ -56,7 +57,16 @@ npm run add:video -- <文件> <slug> "标题" [--prompt "..."] [--tags a,b]
 
 - 图片扩展名：`jpg jpeg png webp avif gif svg`
 - 视频扩展名：`mp4 webm m4v mov`（浏览器兼容性最好的是 mp4 / h264）
-- 游戏入口默认 `index.html`，会被嵌在 `/play/<slug>/` 的全屏 iframe 里
+- 游戏入口默认 `index.html`，会被嵌在 `/play/<slug>/` 的全屏 iframe 里；工具同理，全屏地址是 `/tools/<slug>/run/`
+
+## 工具分区
+
+- 一个工具就是一个独立的 `public/works/tools/<slug>/index.html`，纯 HTML / CSS / 原生 JS，无需构建
+- 不依赖后端；需要持久化就用 `localStorage`，不要上传数据
+- 不加载网络字体或必须联网的脚本，保证 iframe 内和全屏模式下都能直接使用
+- `meta.json` 的 `entry` 指定入口文件，默认 `index.html`
+- 详情页 `/tools/<slug>/` 内嵌工具，`/tools/<slug>/run/` 提供带顶栏的全屏运行页
+- 放一张封面图（`cover.svg` / `cover.jpg` 等）用于频道卡片
 
 ## 设计系统
 

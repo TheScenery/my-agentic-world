@@ -1,0 +1,37 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { baseUrl, loadWorks, type ToolWork } from '../../../lib/works';
+
+export function getStaticPaths() {
+  const tools = loadWorks('tools') as ToolWork[];
+  return tools.map((tool) => ({ params: { slug: tool.slug }, props: { tool } }));
+}
+
+const { tool } = Astro.props as { tool: ToolWork };
+---
+
+<Base title={tool.title} description={tool.description || `${tool.title} — 一个打开就能用的网页小工具。`} chrome={false} bodyClass="play-body">
+  <div class="play-bar">
+    <a href={baseUrl('tools/')}>← 返回工具</a>
+    <span class="pb-title">{tool.title}</span>
+    <span class="pb-tags">
+      {tool.tags.slice(0, 3).map((tag) => <span>#{tag}</span>)}
+    </span>
+    <button class="pb-btn" type="button" id="fs-btn" title="全屏" aria-label="全屏">⛶</button>
+  </div>
+  <iframe src={`${tool.entry}?embed=1`} title={tool.title} allow="fullscreen; clipboard-write" allowfullscreen></iframe>
+
+  <script>
+    const frame = document.querySelector<HTMLIFrameElement>('.play-body iframe');
+    document.getElementById('fs-btn')?.addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else frame?.requestFullscreen?.();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'f') {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else frame?.requestFullscreen?.();
+      }
+    });
+  </script>
+</Base>

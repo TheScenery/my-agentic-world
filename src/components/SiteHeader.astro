@@ -2,7 +2,7 @@
 import { baseUrl } from '../lib/works';
 
 interface Props {
-  active?: 'images' | 'videos' | 'games' | null;
+  active?: 'images' | 'videos' | 'games' | 'tools' | null;
 }
 const { active = null } = Astro.props;
 
@@ -10,6 +10,7 @@ const links = [
   { key: 'images', href: baseUrl('images/'), label: '影像' },
   { key: 'videos', href: baseUrl('videos/'), label: '动态' },
   { key: 'games', href: baseUrl('games/'), label: '游乐' },
+  { key: 'tools', href: baseUrl('tools/'), label: '工具' },
 ] as const;
 ---
 

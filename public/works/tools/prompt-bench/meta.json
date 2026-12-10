@@ -1,0 +1,20 @@
+{
+  "title": "提示词拼装台 PROMPT BENCH",
+  "description": "把主体、场景、风格、光线和镜头拼成一段可以直接用的 prompt。实时预览、一键复制，自动保存在浏览器本地。",
+  "date": "2026-12-10",
+  "tags": [
+    "提示词",
+    "效率",
+    "本地"
+  ],
+  "cover": "cover.svg",
+  "coverAlt": "深色界面里的提示词拼装台，左侧是表单，右侧是实时生成的 prompt",
+  "entry": "index.html",
+  "model": "Codex",
+  "tool": "HTML + Vanilla JS",
+  "params": {
+    "引擎": "原生 DOM",
+    "存储": "localStorage",
+    "运行": "纯前端 · 可离线"
+  }
+}

@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import { KIND_META, formatDate, getStats, isNew, loadWorks, type ToolWork } from '../lib/works';
+
+const works = loadWorks('tools') as ToolWork[];
+const stats = getStats();
+const tags = stats.tags.filter(([tag]) => works.some((w) => w.tags.includes(tag)));
+---
+
+<Base title="工具" active="tools" description={`${works.length} 个打开就能用的小工具，全部在浏览器里运行。`}>
+  <main>
+    <section class="wrap page-hero">
+      <p class="kicker">{KIND_META.tools.index} — Toolbox</p>
+      <h1>工具 <span class="en">TOOLBOX</span></h1>
+      <div class="page-hero-foot">
+        <p class="page-desc">{KIND_META.tools.blurb}</p>
+        <div class="page-count">
+          <b>{String(works.length).padStart(2, '0')}</b>
+          <small>个小工具 / Tools</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="filter-bar">
+        <div class="chips" data-filter>
+          <button class="chip" type="button" data-tag="" aria-pressed="true">全部 <span class="n">{works.length}</span></button>
+          {tags.map(([tag, count]) => (
+            <button class="chip" type="button" data-tag={tag} aria-pressed="false">{tag} <span class="n">{count}</span></button>
+          ))}
+        </div>
+        <span class="mono" style="color:var(--faint)">打开即用 · 数据留在本地</span>
+      </div>
+
+      <div class="grid-3" data-gallery>
+        {works.map((work, i) => (
+          <a
+            class="work-card game-card tool-card"
+            href={work.url}
+            data-tags={work.tags.join('|')}
+            style={`animation-delay:${Math.min(i * 60, 360)}ms`}
+          >
+            <span class="frame">
+              {work.cover && <img src={work.cover} alt={work.coverAlt} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />}
+              <span class="stamp">{KIND_META.tools.en}</span>
+              <span class="launch">↗ 打开工具</span>
+              {isNew(work.date) && <span class="badge badge-new">NEW</span>}
+            </span>
+            <span class="meta">
+              <h3>{work.title}</h3>
+              <span class="date">{formatDate(work.date)}</span>
+            </span>
+            {work.tags.length > 0 && (
+              <span class="tags">
+                {work.tags.map((tag) => <span>#{tag}</span>)}
+              </span>
+            )}
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter] .chip'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-tags]'));
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const tag = chip.dataset.tag || '';
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        cards.forEach((card) => {
+          const list = (card.dataset.tags || '').split('|').filter(Boolean);
+          card.classList.toggle('is-hidden', Boolean(tag) && !list.includes(tag));
+        });
+      });
+    });
+  </script>
+</Base>

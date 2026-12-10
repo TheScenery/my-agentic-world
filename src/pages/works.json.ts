@@ -18,6 +18,7 @@ export const GET: APIRoute = () => {
     ...(w.kind === 'images' ? { files: w.files } : {}),
     ...(w.kind === 'videos' ? { video: w.video, poster: w.poster, duration: w.duration } : {}),
     ...(w.kind === 'games' ? { entry: w.entry, playUrl: w.playUrl } : {}),
+    ...(w.kind === 'tools' ? { entry: w.entry, runUrl: w.runUrl } : {}),
   }));
 
   return new Response(
